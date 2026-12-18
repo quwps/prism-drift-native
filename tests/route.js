@@ -6,21 +6,33 @@ function expedition(){
  const press=(l,id)=>{updateTemp();clickClickable(l,id);updateTemp()}
  const reset=l=>{updateTemp();check(tmp[l].canReset,'reset '+l);doReset(l);advance(.1)}
  advance(12)
- check(found()===0&&!tmp.q.upgrades[12].unlocked,'opening lock')
- advance(1799-player.survey.elapsed)
- check(found()===0,'early quartz')
- advance(1.01)
- check(found()===1&&earned(1)&&!tmp.q.buyables[11].unlocked,'first find')
+ check(found()===0&&!tmp.q.upgrades[12].unlocked,'initial tools')
  purchase('q',11)
- advance(5*3600)
- purchase('q',12)
- buyBuyable('q',11)
- check(lensCount().eq(1),'bit')
+ updateTemp()
+ check(tmp.q.upgrades[12].unlocked&&tmp.q.upgrades[21].unlocked&&tmp.q.buyables[11].unlocked,'pan opens choices')
+ for(let j=0;j<10;j++)press('q',11+player.q.vein)
+ check(player.points.gte(60)&&tmp.f.canReset&&tmp.f.layerShown&&!found(),'cut before quartz')
+ const before=player.survey.work
+ press('q',21)
+ check(player.f.points.eq(1)&&hasUpgrade('q',11)&&player.survey.work===before,'first cut')
+ purchase('f',11)
+ advance(10)
+ purchase('q',21);purchase('q',12)
+ advance(8)
+ purchase('q',22)
+ advance(3);buyBuyable('q',11)
+ check(lensCount().eq(1)&&!found(),'Quartz bit')
+ const started=player.timePlayed
+ for(let j=0;j<110&&!found();j++)press('q',11+player.q.vein)
+ check(found()===1&&player.timePlayed===started,'finish by hand without advancing clock')
  advance(120)
  reset('f')
  check(lensCount().eq(0)&&hasMilestone('f',1),'facet reset')
- purchase('f',11);purchase('f',12)
- advance(18*3600)
+ purchase('f',12)
+ for(let j=0;j<200&&found()<24;j++){
+  advance(600)
+  if(earned(3)&&!hasUpgrade('f',21))purchase('f',21)
+ }
  check(found()>=24,'trials')
  startChallenge('g',12)
  for(const n of [10,11,12,13,14,15]){
@@ -43,9 +55,9 @@ function expedition(){
  reset('o')
  check(hasMilestone('o',1)&&player.f.points.eq(0),'star reset')
  purchase('o',11);purchase('o',12)
- advance(10);purchase('q',11);purchase('q',12)
- while(found()<96)advance(Math.min(3600,259200-player.survey.elapsed+.1))
- if(player.o.total.lt(12))reset("o")
+ advance(10);check(hasUpgrade("q",12),"star keeps tools")
+ for(let j=0;j<500&&found()<96;j++)advance(1800)
+ if(player.o.total.lt(12)||player.o.points.lt(10))reset("o")
  check(firstVoyage()&&player.a.achievements.length===98&&player.q.milestones.length===12,'finish')
  for(let id of [11,12,21,22,31,32]){
   press('a',id);check(player.a.reel>=0,'log');press('a',41);check(player.a.frame===1,'frame');press('a',42)
@@ -134,9 +146,9 @@ function seven(final=true){
   const id=passageFor(n),k=(n-1)%2,p=player[id],challenge=11+k
   check(s.sea===n&&s.count===0,'start')
   for(let i=0;i<96;i++){
-   const seconds=duration(n,i)
-   check(seconds>=1800&&seconds<=3600,'duration')
-   tick(seconds-s.seconds+.001)
+   const seconds=(crystalGoal(n,i)-s.work)/workRate(tmp.pointGen)
+   check(seconds>0&&seconds<259200,'attainable goal')
+   tick(seconds+.001)
    check(s.count===i+1,'count')
    for(let j=0;j<3;j++){
     const goal=milestonesOfSea[j],key=11+10*k+j
@@ -171,5 +183,5 @@ function seven(final=true){
   check(hasChallenge(id,challenge)&&tmp[id].canReset,'trial completion')
   if(n<6||final){doReset(id);tick(.01);check(p.points.eq(k+1),'prestige')}
  }
- return {growth:s.elapsed/3600,elapsed:player.timePlayed/3600,sea:s.sea}
+ return {elapsed:player.timePlayed/3600,sea:s.sea}
 }

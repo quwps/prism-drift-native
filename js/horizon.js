@@ -53,6 +53,7 @@ function produce(id,dt){
  if(layers[id].layerShown())addPoints(id,seaRate(id).mul(dt))
 }
 function payout(id){
+ activeWork(6)
  // A manual success still pays during a shutdown.
  const seconds=hasUpgrade('d',22)?60:30
  addPoints(id,seaRate(id).mul(seconds).max(30*returnPower()))
@@ -200,7 +201,7 @@ function steer(delta){
  c.bearing=(c.bearing+delta+8)%8;c.turns++
  if(c.bearing===buoys()[c.mark])c.mark++
  if(c.mark===3){
-  c.maps++;c.report='Route charted.'
+  c.maps++;activeWork(8);c.report='Route charted · +8% growth.'
   addPoints('c',seaRate('c').mul(40).max(40*returnPower()))
   chime(21)
  }else if(c.turns===6)c.report='Fog closed in.'

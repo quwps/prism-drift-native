@@ -1,5 +1,4 @@
-// Seven voyages, each with twelve balanced 6-hour seams.
-// Only the Quarry update advances the survey, including TMT offline ticks.
+// Crystal work carries across finds. Production and actions both contribute.
 const shoreLog=[
  'A woman on the buoy asks you to keep the glass dry. Her voice sounds like yours.',
  'Inside a salt cube you find the brass key to the bell rope.',
@@ -25,25 +24,38 @@ const tides=[
 ]
 const passageIds=['wake','choir','haven']
 const passageFor=n=>passageIds[Math.floor((n-1)/2)]
-const duration=(n,i)=>60*[30,35,40,45,45,50,55,60][(i*5+n*3)%8]
+function crystalGoal(sea,i){
+ if(!sea&&i<8)return [1500,3500,6000,10000,14000,19000,22000,26000][i]
+ const hardness=[1,.92,1.08,1.04,.96,1.14,.86,1][i%8]
+ return Math.round(hardness*(sea?100000+sea*3800+i*150:30000+1150*i))
+}
+function workRate(dust){
+ // Diminishing returns keep the late dust multipliers useful without skipping entire seas.
+ return (1+2*dust.max(1).log10().toNumber())*(hasUpgrade('q',22)?1.5:1)*(hasUpgrade('f',21)?1.25:1)
+}
 const facetIndex=(n,i)=>(i*[1,5,7,11,13,17,19][n]+n*13)%96
 const piece=(n,i)=>n*96+facetIndex(n,i)
 const jewelName=(n,i)=>(n?tides[n][0]+' ':'')+stones[facetIndex(n,i)]
-const timeLabel=s=>Math.floor(Math.ceil(s)/60)+'m '+String(Math.ceil(s)%60).padStart(2,'0')+'s'
-function advanceSurvey(dt){
+function addWork(amount){
  const s=player.survey
- if(s.sea>6)return
- while(dt>0&&s.count<96){
-  const required=duration(s.sea,s.count)
-  const used=Math.min(dt,required-s.seconds)
-  s.seconds+=used;s.elapsed+=used;dt-=used
-  if(s.seconds+1e-7<required)break
-  s.seconds=0;s.count++
+ if(s.sea>6||s.count>=96||!Number.isFinite(amount)||amount<=0)return
+ s.work+=amount
+ while(s.count<96&&s.work>=crystalGoal(s.sea,s.count)){
+  s.work-=crystalGoal(s.sea,s.count++)
+  needCanvasUpdate=true
  }
+ if(s.count===96)s.work=0
+}
+function activeWork(percent){
+ const {sea,count}=player.survey
+ if(count>=96)return 0
+ const amount=Math.ceil(crystalGoal(sea,count)*percent/100)
+ addWork(amount)
+ return amount
 }
 function newSea(){
  const s=player.survey
- s.sea++;s.count=s.sea===7?96:0;s.seconds=0
+ s.sea++;s.count=s.sea===7?96:0;s.work=0
  needCanvasUpdate=true
 }
 function surveyTitle(){
@@ -51,24 +63,24 @@ function surveyTitle(){
  return sea>6?'All seven harbors restored':tides[sea][0]+' · '+count+' / 96 · Voyage '+(sea+1)+' of 7'
 }
 function surveyClock(){
- const {sea,count,seconds}=player.survey
+ const {sea,count,work}=player.survey
  if(sea>6)return '672 crystals complete'
  if(count===96)return sea?'Return to '+layers[passageFor(sea)].name+' to sail':firstVoyage()?'Ignite the Beacon':'Raise 12 lifetime stars'
- return jewelName(sea,count)+' · '+timeLabel(duration(sea,count)-seconds)+' left'
+ return jewelName(sea,count)+' · '+(100*work/crystalGoal(sea,count)).toFixed(1)+'%'
 }
-const licenses=[[1,'Sluice'],[2,'Diamond bit'],[3,'Refraction'],[6,'Rain wheel'],[8,'Observatory'],[12,'Sun mirror'],[16,'Bell rope'],[24,'Brine works'],[28,'Intake'],[36,'Organ pipes'],[40,'Silvering'],[56,'Solar oven'],[60,'Reef'],[64,'Nacre'],[72,'Pearl eye'],[88,'Resin'],[96,'Charts with 12 stars']]
+const licenses=[[1,'Polishing paste'],[2,'Higher drill limit'],[3,'Facet focus'],[8,'Observatory'],[12,'Sun mirror'],[16,'Bell rope'],[24,'Brine works'],[28,'Intake'],[36,'Organ pipes'],[40,'Silvering'],[56,'Solar oven'],[60,'Reef'],[64,'Nacre'],[72,'Pearl eye'],[88,'Resin'],[96,'Charts with 12 stars']]
 function nextLicense(){
  const next=licenses.find(([n])=>!earned(n))
  return next?'Next · Earn '+stones[next[0]-1]+' (#'+next[0]+') for '+next[1]:surveyClock()
 }
 function surveyPanel(){
- const {sea,count,seconds}=player.survey
+ const {sea,count,work}=player.survey
  if(sea>6)return '<h2>All seven harbors restored</h2>'
- const i=Math.min(count,95),span=duration(sea,i)
+ const i=Math.min(count,95),span=crystalGoal(sea,i)
  const story=sea===0?(count<8?tides[0][1]:shoreLog[Math.floor(count/8)-1]):chapterText(sea)
  return '<div class="survey"><small>'+surveyTitle()+'</small><img class="specimen" alt="" src="'+crystal(piece(sea,i))+'"><h2>'+jewelName(sea,i)+'</h2>'+
- '<progress max="'+span+'" value="'+(count===96?span:seconds)+'"></progress>'+
- (count===96?'Collection complete':timeLabel(span-seconds)+' left · '+span/60+' min total')+'<p>'+story+'</p></div>'
+ '<progress max="'+span+'" value="'+(count===96?span:work)+'"></progress>'+
+ (count===96?'Collection complete':formatWhole(work)+' / '+formatWhole(span)+' growth · +'+format(workRate(tmp.pointGen))+'/s')+'<p>'+story+'</p></div>'
 }
 const fieldLine=fn=>['display-text',fn]
 const emblem=(name,label)=>'<img class="emblem" alt="" src="resources/field/'+name+'.svg"><span>'+label+'</span>'
@@ -134,7 +146,7 @@ function awardList(){
  })
  for(let i=page*8;i<page*8+8;i++){
   const unlock=!n&&licenses.find(([k])=>k===i+1)
-  html+=card(crystal(piece(n,i)),(i+1)+' · '+jewelName(n,i),(count>i?'Earned':count===i?'Growing':'Upcoming')+' · '+(duration(n,i)/60)+' min'+(unlock?' · '+unlock[1]:''))
+  html+=card(crystal(piece(n,i)),(i+1)+' · '+jewelName(n,i),(count>i?'Earned':count===i?'Growing':'Upcoming')+' · '+formatWhole(crystalGoal(n,i))+' growth'+(unlock?' · '+unlock[1]:''))
  }
  return html
 }
@@ -226,8 +238,8 @@ function resetBoard(id,message=''){
 }
 function solveBoard(id){
  const p=player[id]
- p.wins++;p.ink=p.ink.add(2)
- resetBoard(id,'Solved · +2 signal')
+ p.wins++;p.ink=p.ink.add(2);activeWork(12)
+ resetBoard(id,'Solved · +2 signal and 12% crystal growth')
  chime(19)
 }
 const pageMove=(title,fn,ok=()=>true)=>({title,canClick:ok,onClick:fn})
@@ -360,10 +372,10 @@ addLayer('wheel',{
    if(Math.abs(w.angle-.5)>.105){w.streak=0;w.result='Too rough. Let the wheel turn.';return}
    w.streak++;w.angle=0;addPoints('wheel',new Decimal(1))
    player.q.points=player.q.points.add(10);chime(12)
-   w.result='Polished · +10 grit'
+   w.result='Polished · +10 grit · +'+activeWork(hasUpgrade('q',31)?5:2)+' growth'
   }),
   12:pageMove('Puzzles',()=>visit('journal','Puzzles'))
  },
  tabFormat:[fieldLine(()=>'<h2>Lap wheel</h2><div class="lap"><b style="left:'+100*player.wheel.angle+'%"></b></div>'+player.wheel.result+'<br>Streak · '+player.wheel.streak+' · Polished · '+formatWhole(player.wheel.points)),
-  'clickables',fieldLine(()=>'Every success adds grit. The crystal still needs its full growth cycle.')]
+  'clickables',fieldLine(()=>'Each polish adds grit and 2% growth. Polishing paste raises that to 5%.')]
 })

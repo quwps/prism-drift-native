@@ -4,21 +4,32 @@ let modInfo = {
  modFiles:["layers.js","horizon.js","passage.js","tree.js"],
  discordName:"",discordLink:""
 }
-let VERSION={num:3,name:"Seven Soundings"}
-let changelog="Seven Soundings · Timed growth, a field journal and six seas beyond the Beacon."
+let VERSION={num:4,name:"Strike the seam"}
+let changelog="Strike the seam · Dust production and active play grow crystals. Cut your first facet at 60 dust."
 let winText="The last ship enters the harbor. You leave the buoy ringing for the next keeper."
 var doNotCallTheseFunctionsEveryTick=[],backgroundStyle={}
 var displayThings=[()=>surveyTitle(),()=>surveyClock()]
-function addedPlayerData(){return {survey:{sea:0,count:0,seconds:0,elapsed:0}}}
+function addedPlayerData(){return {survey:{sea:0,count:0,work:0}}}
 function getStartPoints(){return new Decimal(0)}
 function canGenPoints(){return true}
 function maxTickLength(){return 72*3600}
-function fixOldSave(version){if(version>=3)return
+function fixOldSave(version){
+ if(version>=4)return
+ if(version===3){
+  const s=player.survey
+  if(s.sea<7&&s.count<96){
+   const span=60*[30,35,40,45,45,50,55,60][(s.count*5+s.sea*3)%8]
+   s.work=crystalGoal(s.sea,s.count)*Math.min(1,(s.seconds||0)/span)
+  }
+  delete s.seconds
+  delete s.elapsed
+  return
+ }
  player.keepGoing=false
  const taken=player.a.achievements.filter(id=>Number(id)<331).length
  const previous=Math.floor(player.q.total.max(1).div(10).log(1.32).toNumber()+1+1e-10)
  player.survey.count=Math.min(96,Math.max(taken,previous,0))
- if(player.t.lit)player.survey={sea:1,count:0,seconds:0,elapsed:0}
+ if(player.t.lit)player.survey={sea:1,count:0,work:0}
  if(player.tab==='tmp.gameEnded')player.tab='q'
 }
 function firstVoyage(){return found()===96 && player.o.total.gte(12)}

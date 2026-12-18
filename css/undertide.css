@@ -108,3 +108,19 @@ body{background-color:#091321;background-image:radial-gradient(#264156 1px,trans
 .lap b{position:absolute;top:-4px;height:38px;width:4px;background:white;box-shadow:0 0 5px #101627}
 [id^="clickable-journal-3"]{min-height:36px;width:min(26vw,100px);margin:4px}
 [id^="clickable-journal-3"] br{display:none}
+/* Keep the seam controls and first upgrades in reach during growth. */
+[id^="clickable-q-"]{min-height:58px;width:136px;border-radius:12px;margin:3px;padding:5px;font-size:12px}
+[id^="clickable-q-"] h2{font-size:14px}
+[id^="clickable-q-"] br{display:none}
+[id^="clickable-q-1"]{width:108px;transition:none}
+[id^="clickable-q-1"]:hover{transform:none}
+[id^="clickable-q-2"]{width:170px}
+.q.upg[id^="upgrade-"]{width:166px;min-height:106px;padding:7px}
+.q.upg[id^="upgrade-"] h3{font-size:14px}
+.tab:has(#clickable-q-11) .survey{padding:8px;margin:0 auto 10px}
+.tab:has(#clickable-q-11) .survey img{width:108px}
+.tab:has(#clickable-q-11) .survey p{margin:4px auto}
+@media(max-width:600px){
+ [id^="clickable-q-1"]{width:25vw}
+ [id^="clickable-q-2"],.q.upg[id^="upgrade-"]{width:38vw}
+}

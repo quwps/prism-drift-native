@@ -27,15 +27,42 @@ const lensCount=()=>getBuyableAmount('q',11)
 // An early windfall cannot purchase every drill level at once.
 function drillLimit(){
  if(earned(96))return 999
- return 2+Math.floor(found()/4)
+ return 2+Math.floor(found()/2)
+}
+function quarryHint(){
+ if(!hasUpgrade('q',11))return 'Buy Wash pan for 8 grit to open three new tools.'
+ if(!hasUpgrade('q',22))return 'Chisel + Sluice unlock the Mill. Cuts keep upgrades and growth.'
+ if(!hasUpgrade('f',11))return 'Spend your first facet on Refraction in F.'
+ if(!hasUpgrade('f',12))return 'Buy Rain wheel for 6 facets in F to automate facet production.'
+ return nextLicense()
+}
+function strikeKey(i){
+ const names=['Left','Center','Right']
+ return {title:names[i],display:()=>player.q.vein===i?'◆ Strike':'◇',
+  style:()=>player.q.vein===i?{background:'#ffd87b',color:'#162336'}:{background:'#20364d',color:'#bbd2e3'},
+  canClick:()=>player.survey.count<96,
+  onClick(){
+   const q=player.q
+   if(q.vein!==i){q.combo=0;q.feedback='Miss · follow the gold diamond';return}
+   q.combo++;q.strikes++
+   q.vein=(i+1+Math.floor(Math.random()*2))%3
+   const strength=Math.min(5,q.combo)
+   const dust=D(2+strength)
+   player.points=player.points.add(dust);q.points=q.points.add(dust);q.total=q.total.add(dust)
+   const amount=activeWork((.2+.06*strength)*(hasUpgrade('q',21)?2:1))
+   q.feedback='+'+dust+' dust and grit · +'+amount+' growth'
+   chime(4+strength)
+  }}
 }
 addLayer('q',{
  name:'Quarry',symbol:'Q',row:0,color:'#64e7ce',resource:'grit',type:'none',
- startData:()=>({...unlockedData(),auto:false}),layerShown:true,
+ startData:()=>({...unlockedData(),auto:false,vein:0,combo:0,strikes:0,feedback:'Match the bright seam to mine dust and grow the crystal.'}),layerShown:true,
  // Keep the geological record through every prestige.
- doReset(){layerDataReset('q',['total','milestones','auto',...(hasMilestone('o',0)?['upgrades']:[])])},
+ doReset(){layerDataReset('q',['total','milestones','auto','upgrades','strikes'])},
  update(dt){
-  advanceSurvey(dt)
+  const boosted=Math.min(dt,player.g.surge)
+  const base=player.g.surge>0?tmp.pointGen.div(3):tmp.pointGen
+  addWork(workRate(tmp.pointGen)*boosted+workRate(base)*(dt-boosted))
   // Split offline ticks at the end of a timed chord. TMT has credited the whole tick.
   const expired=player.g.surge>0 ? Math.max(0,dt-player.g.surge) : 0
   const excess=tmp.pointGen.mul(expired*2/3)
@@ -46,14 +73,23 @@ addLayer('q',{
  },
  automate(){if(hasMilestone('f',1)&&player.q.auto&&layers.q.buyables[11].canAfford())buyBuyable('q',11)},
  buyables:{11:{
-  title:'Diamond bit',purchaseLimit:()=>D(drillLimit()),unlocked:()=>earned(2),cost:x=>D(14).mul(Decimal.pow(2,x)),
-  display(){if(lensCount().gte(drillLimit()))return 'Reach '+Math.min(96,4*(Math.floor(found()/4)+1))+' minerals for the next bit.';return 'Dust ×'+lensCount().add(1)+'<br>Next bit · '+format(this.cost())+' grit'},
+  title:'Diamond bit',purchaseLimit:()=>D(drillLimit()),unlocked:()=>hasUpgrade('q',11),cost:x=>D(14).mul(Decimal.pow(2,x)),
+  display(){if(lensCount().gte(drillLimit()))return 'Reach '+Math.min(96,2*(Math.floor(found()/2)+1))+' minerals for the next bit.';return 'Dust ×'+lensCount().add(1)+'<br>Next bit · '+format(this.cost())+' grit'},
   canAfford(){return lensCount().lt(drillLimit())&&player.q.points.gte(this.cost())},
   buy(){player.q.points=player.q.points.sub(this.cost());addBuyables('q',11,D(1))}
  }},
  upgrades:{
-  11:{title:'Wash pan',description:'Triple dust and grit.',cost:D(8)},
-  12:{title:'Sluice',unlocked:()=>earned(1),description:'Quadruple production.',cost:D(80)}
+  11:{title:'Wash pan',description:'Triple dust. Unlock bits, Sluice and Chisel.',cost:D(8)},
+  12:{title:'Sluice',unlocked:()=>hasUpgrade('q',11),description:'Dust ×4. Combine with Chisel for a Mill.',cost:D(55)},
+  21:{title:'Chisel',unlocked:()=>hasUpgrade('q',11),description:'Double strike growth. Unlock the Mill with Sluice.',cost:D(18)},
+  22:{title:'Mill',unlocked:()=>hasUpgrade('q',12)&&hasUpgrade('q',21),description:'+50% idle crystal growth.',cost:D(150)},
+  31:{title:'Polishing paste',unlocked:()=>earned(1)&&hasUpgrade('q',22),description:'Lap wheel adds 5% growth on a hit.',cost:D(450)}
+ },
+ clickables:{
+  11:strikeKey(0),12: strikeKey(1),13: strikeKey(2),
+  21:{title:'Cut facets',display:()=>player.points.lt(60)?Math.floor(player.points.toNumber())+' / 60 dust':'Gain '+formatWhole(tmp.f.resetGain)+' · clears dust, grit and bits',
+   canClick:()=>player.points.gte(60),onClick(){updateTemp();doReset('f');visit('f')}},
+  22:{title:'Lap wheel',display:()=>hasUpgrade('q',31)?'+5% on hit':'+2% on hit',canClick:()=>true,onClick(){visit('wheel')}}
  },
  milestones:Object.fromEntries(seams.map(([name],i)=>[i,{
   requirementDescription:name+' · '+8*(i+1)+' finds',
@@ -62,9 +98,11 @@ addLayer('q',{
  }])),
  tabFormat:{
   Dig:{content:[
-   line(()=>surveyPanel()),'blank',
-   line(()=>nextLicense()),
-   'blank',line(()=>format(player.q.points)+' grit · spend on tools below. Cut facets at 60 dust.'),
+   line(()=>surveyPanel()),
+   line(()=>player.q.feedback+' · Chain '+player.q.combo),
+   ['clickables',[1]],
+   line(()=>formatWhole(player.q.points)+' grit · '+formatWhole(player.points)+' dust · '+formatWhole(player.f.points)+' facets'),
+   ['clickables',[2]],line(()=>quarryHint()),
    'upgrades','buyables',line(()=>'+4.17% base production per mineral. Earn 12 stars and collect all 96 to open Charts.')
   ]},
   Seams:{content:['milestones']}
@@ -73,7 +111,7 @@ addLayer('q',{
 addLayer('f',{
  name:'Lapidary',symbol:'F',row:1,position:0,color:'#ffc879',branches:[['q','#6fcfc4',7]],
  type:'normal',resource:'facets',baseResource:'dust',baseAmount:()=>player.points,
- requires:D(60),exponent:.5,startData:unlockedData,layerShown:()=>found()>=1,
+ requires:D(60),exponent:.5,startData:unlockedData,layerShown:()=>player.points.gte(60)||player.f.total.gt(0)||found()>=1,
  gainMult:()=>D(hasChallenge('g',12)?2:1).mul(hasUpgrade('r',12)?2:1),gainExp:()=>D(1),
  passiveGeneration:()=>hasMilestone('o',1) ? .2 : (hasUpgrade('f',12) ? .025 : 0),
  milestones:{
@@ -81,11 +119,12 @@ addLayer('f',{
   1:{requirementDescription:'8 total facets',effectDescription:'Automatic diamond bits',done:()=>player.f.total.gte(8),toggles:[['q','auto']]}
  },
  upgrades:{
-  11:{title:'Refraction',unlocked:()=>earned(3),description:'Dust ×4.',cost:D(2)},
-  12:{title:'Rain wheel',unlocked:()=>earned(6),description:'Earn 2.5% of reset gain per second.',cost:D(6)}
+  11:{title:'Refraction',description:'Dust ×4. Unlock Rain wheel.',cost:D(1)},
+  12:{title:'Rain wheel',unlocked:()=>hasUpgrade('f',11),description:'Earn 2.5% of reset gain per second.',cost:D(6)},
+  21:{title:'Facet focus',unlocked:()=>hasUpgrade('f',12)&&earned(3),description:'Increase idle growth by 25%.',cost:D(12)}
  },
  tabFormat:['main-display','prestige-button','resource-display',
- line(()=>nextLicense()),line(()=>'Cutting clears dust and quarry tools. Total facets multiply dust by '+format(player.f.total.add(1).sqrt())+'. At 40 unspent facets, raise a star.'),'milestones','upgrades']
+ line(()=>nextLicense()),line(()=>'Cutting clears dust, grit and bits. Keep upgrades and crystal growth. Total facets multiply dust by '+format(player.f.total.add(1).sqrt())+'. Raise a star with 40 facets after 8 minerals.'),'milestones','upgrades']
 })
 addLayer('o',{
  name:'Observatory',symbol:'O',row:2,color:'#acacff',branches:[['f','#ffcd89',7],['g','#f5bdda',7]],
@@ -93,7 +132,7 @@ addLayer('o',{
  requires:D(40),softcap:D(8),softcapPower:D(.12),exponent:.6,startData:unlockedData,layerShown:()=>found()>=8,
  gainMult:()=>D(hasUpgrade('h',12)?1.5:1),gainExp:()=>D(1),
  milestones:{
-  0:{requirementDescription:'1 star',effectDescription:'Keep quarry upgrades on reset.',done:()=>player.o.total.gte(1)},
+  0:{requirementDescription:'1 star',effectDescription:'Open the Foundry once you have 24 minerals.',done:()=>player.o.total.gte(1)},
   1:{requirementDescription:'4 stars',effectDescription:'Recover a fifth of your facet gain each second.',done:()=>player.o.total.gte(4)}
  },
  upgrades:{
@@ -101,7 +140,7 @@ addLayer('o',{
   12:{title:'Bell rope',unlocked:()=>earned(16),description:'Double instrument payouts.',cost:D(4)}
  },
  tabFormat:['main-display','prestige-button','resource-display',
- line(()=>nextLicense()),line(()=>'Star gains soften after 8 per reset. Raising stars resets facets and tools. Instruments and the archive survive. '+formatWhole(player.o.total)+' lifetime stars · ×'+format(player.o.total.add(1).pow(1.6))+' production.'),
+ line(()=>nextLicense()),line(()=>'Star gains soften after 8 per reset. Raising stars resets facets, grit and bits. Instruments and the archive survive. '+formatWhole(player.o.total)+' lifetime stars · ×'+format(player.o.total.add(1).pow(1.6))+' production.'),
  'milestones','upgrades']
 })
 let resonator
@@ -117,6 +156,7 @@ function chime(n){
  tone.start();tone.stop(now+.7)
 }
 function reward(){
+ activeWork(3)
  addPoints('g',D(hasUpgrade('o',12)?2:1))
  player.g.surge=30
  chime(19)
