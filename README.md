@@ -2,22 +2,24 @@
 
 [Play](https://quwps.github.io/prism-drift-native/) · [Upstream TMT](https://github.com/Acamaeda/The-Modding-Tree/tree/4d8a86c)
 
-The station under the reef is ringing. Collect 96 minerals and raise 12 lifetime stars to surface. Then chart the outer sea, clear four crossings and ignite an eight-lens beacon. Its light reveals six more voyages. Version 3 keeps earlier TMT saves and starts returning Beacon keepers at Wake.
+The station under the reef is ringing. Collect 96 minerals and raise 12 lifetime stars to surface. Then chart the outer sea, clear four crossings and ignite an eight-lens beacon. Its light reveals six more voyages. Version 4 keeps earlier TMT saves. A partially grown version 3 crystal keeps its completion percentage.
 
 ## Pacing and the home tree
 
-Seven voyages × 96 crystals × 45 minutes on average gives **504 hours of growth**. Individual cycles range from 30 to 60 minutes. An eight-crystal seam takes six hours. The next crystal starts automatically. Offline time counts up to 72 hours per absence, and each completed voyage waits for the player to sail. Puzzles, purchases and delays at gates add to the elapsed time. The game does not demand 504 hours of continuous input.
+All 672 crystals grow through production and play. There is no minimum wait. Dust production increases passive growth with diminishing returns. Active rewards apply immediately and surplus growth carries into the next specimen. The next crystal starts automatically. Offline time counts up to 72 hours per absence, and each completed voyage waits for the player to sail.
 
-The four illustrated controls on the tree open the field journal. Press A, S, C or P for direct access. Browse eight specimens per page and select Current to return to the active seam. Achievements shows the next license, Secret achievements conceals undiscovered conditions, and Challenges and Puzzles link to the original TMT layers. Try the Lap wheel for grit during the first cycle. Mineral clocks survive facet and star resets. Higher dust income cannot skip a crystal.
+The four illustrated controls on the tree open the field journal. Press A, S, C or P for direct access. Browse eight specimens per page and select Current to return to the active seam. Achievements shows the next license, Secret achievements conceals undiscovered conditions, and Challenges and Puzzles link to the original TMT layers. Try the Lap wheel for grit during the first cycle. Crystal progress survives facet and star resets.
 
 
 ## First dive
 
-* Open Q for the quarry. Dust also earns equal grit. Buy the wash pan. Quartz licenses the sluice and Calcite licenses the diamond bit. The archive keeps your discoveries through resets.
-* Cut dust into facets at F. Cutting starts a new quarry. Six spare facets buy a rain wheel for passive production. Eight lifetime facets unlock automatic bits until you raise a star.
+* Open Q and follow the gold diamond. Each correct strike gives dust, grit and crystal growth. The reward grows for the first five hits. A miss breaks the chain but keeps earned resources.
+* Buy the Wash pan for 8 grit. It opens Diamond bits, Chisel and Sluice during Quartz. Choose Chisel for double strike growth or Sluice for four times the dust production. Buy both to unlock the Mill for 50% more passive growth.
+* At 60 dust, click **Cut facets** in Q or open F. Cutting clears dust, grit and drill levels. Keep Quarry upgrades and all crystal growth. Spend the first facet on Refraction for four times the dust production. This unlocks Rain wheel for 6 facets. Earn Halite and buy Rain wheel to unlock Facet focus.
+* Lap wheel hits give 10 grit and 2% crystal growth. After Quartz and the Mill, buy Polishing paste to raise that to 5%. Instrument successes give 3%, workshop wins give 6%, chart routes give 8% and post-Beacon puzzles give 12%.
 * Open I to strike the moving note. Strike when the filled square enters the gold frame. At eight finds, pour batches of two or five to reach the target exactly. Each success gives a permanent chord and triples dust for 30 seconds. Turn on Bell to hear the notes.
 * Try the two trials before raising a star. Finish the trial to bank its reward. Prestige ends an active attempt.
-* Raise stars at O with at least 40 unspent facets. The first star protects quarry upgrades and four automate facet production. Spend stars freely toward the lifetime goal.
+* After eight finds, raise stars at O with at least 40 unspent facets. Four stars automate facet production. Spend stars freely toward the lifetime goal.
 * A holds the illustrated cabinet and replayable transmissions. Use the gear for TMT save controls. Offline credit is limited to 72 hours.
 
 ## Beyond the Bell
@@ -56,6 +58,6 @@ The Chromium expedition workflow runs tests/browser.cjs against a checkout on pu
 
 ## Timing checks
 
-The original 96-crystal route plus Beacon tasks and the six subsequent voyages took about 508.5 simulated hours in the reference route. This is a pacing estimate. Growth itself accounts for 504 hours. Logging in less frequently, waiting to sail, or choosing other strategies changes elapsed play time.
+The reference route took about 504 simulated hours to finish all seven voyages with mostly passive growth. This is a balance benchmark. Active play can finish crystals much sooner. Purchase order, puzzle wins and time between visits all change the result.
 
-The end-to-end route checks first-crystal timing, purchase gates, voyage achievements, six voyage challenges and six prestige events. Browser checks also cover reconstructed v1 and v2 saves, a reload during a dive, offline credit, a sampled bell waveform, desktop and phone layouts, and decoding all 672 sprites.
+The regression route completes Quartz through strikes without advancing the clock between hits. Browser checks cover the 59-to-60 dust threshold, upgrade chains, resets, all six post-Beacon prestige events, reconstructed v1–v3 saves, offline credit, bell audio, desktop and mobile layouts, and all 672 crystal sprites.
