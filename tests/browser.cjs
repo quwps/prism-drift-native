@@ -66,6 +66,35 @@ const fs=require('node:fs')
  await run.goto(url)
  await run.waitForSelector('#q')
  console.log('Expedition',await run.evaluate(fs.readFileSync('tests/route.js','utf8')+';expedition()'))
+ // Reconstruct the version-one save shape from a legitimately completed first voyage.
+ await run.evaluate(()=>{
+  save()
+  const key=getModID(), data=JSON.parse(decodeURIComponent(escape(atob(localStorage[key]))))
+  data.version=1
+  data.keepGoing=true
+  for(const id of ['b','h','r','c','t','d']){
+   delete data[id];delete data.subtabs[id];delete data.infoboxes[id]
+  }
+  localStorage[key]=btoa(unescape(encodeURIComponent(JSON.stringify(data))))
+  options.autosave=false
+ })
+ await run.reload()
+ await run.waitForSelector('#t')
+ assert(await run.evaluate(()=>firstVoyage()&&!tmp.gameEnded&&!player.keepGoing&&player.a.achievements.length===98&&VERSION.num===2))
+ console.log('Completed v1 save shape upgraded to v2')
+ for(const [id,tab,key] of [['b','Valves',23],['r','Dive',11],['h','Kiln',22],['c','Helm',23],['d','Trials'],['t','Tower']]){
+  await run.locator('#'+id).click()
+  await run.getByText(tab,{exact:true}).last().click()
+  if(key)await run.click('#clickable-'+id+'-'+key)
+  await run.screenshot({path:'captures/'+id+'.png'})
+ }
+ await run.click('#clickable-t-12')
+ assert(await run.evaluate(()=>!isEndgame()))
+ await run.evaluate(()=>{save()})
+ await run.reload()
+ await run.waitForSelector('#t')
+ assert(await run.evaluate(()=>player.r.depth===1))
+ console.log('Beyond the Bell',await run.evaluate(fs.readFileSync('tests/route.js','utf8')+';beyond()'))
  await run.waitForFunction(()=>tmp.gameEnded)
  await run.screenshot({path:'captures/end.png'})
  const images=await run.evaluate(async()=>Promise.all(Array.from({length:98},async(_,i)=>{let img=new Image();img.src=crystal(i);await img.decode();return img.naturalWidth>0})))

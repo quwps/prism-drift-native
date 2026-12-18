@@ -34,3 +34,25 @@ body{background-color:#091321;background-image:radial-gradient(#264156 1px,trans
 }
 /* In single-tab mode the tree is unmounted before the next canvas redraw. */
 #app:not(:has(#treeTab)) #treeCanvas{display:none}
+#b:after{content:'Brine'}
+#r:after{content:'Reef'}
+#h:after{content:'Foundry'}
+#c:after{content:'Charts'}
+#d:after{content:'Crossings'}
+#t:after{content:'Beacon'}
+.valves,.soundings,.compass,.flame{margin:22px auto;color:#ffa27f}
+.valves b{display:inline-block;background:#172938;border:2px solid #869baa;border-radius:50%;padding:10px;margin:4px}
+.valves b.open{color:#041823;background:#54d9ff;box-shadow:0 0 14px #54d9ff80}
+.soundings{color:#88efad;font-size:20px}
+.compass{width:102px;height:102px;border-radius:50%;border:4px dotted #c2aeff;line-height:102px;font-size:32px;color:#e6deff;background:radial-gradient(#493763,#12152a)}
+@media(max-width:600px){
+ [id^="clickable-b-"],[id^="clickable-c-"]{width:25vw;font-size:10px;margin:1px}
+ .soundings{font-size:15px}
+}
+[id^="clickable-b-"],[id^="clickable-c-"]{max-width:112px}
+.upg.can,.upg.bought{color:#0c1427}
+.upg.bought{background-color:#97dbbb}
+@media(max-width:600px){
+ [id^="clickable-b-"] h2,[id^="clickable-c-"] h2{font-size:12px}
+ .d.challenge{width:40vw;max-width:40vw}
+}

@@ -58,7 +58,7 @@ addLayer('q',{
    line(()=>portrait(Math.min(95,found()))),'blank',
    line(()=>found()===96?'All seams mapped':'Next find at '+format(depth(found()))+' lifetime dust · '+format(player.q.total)+' collected'),
    'blank',line(()=>format(player.q.points)+' grit · spend on tools below. Cut facets at 60 dust.'),
-   'upgrades','buyables',line(()=>'+4.17% base production per mineral. Earn 12 stars and collect all 96 to surface.')
+   'upgrades','buyables',line(()=>'+4.17% base production per mineral. Earn 12 stars and collect all 96 to open Charts.')
   ]},
   Seams:{content:['milestones']}
  }
@@ -67,7 +67,7 @@ addLayer('f',{
  name:'Lapidary',symbol:'F',row:1,position:0,color:'#ffc879',branches:[['q','#6fcfc4',7]],
  type:'normal',resource:'facets',baseResource:'dust',baseAmount:()=>player.points,
  requires:D(60),exponent:.5,startData:unlockedData,layerShown:()=>found()>=1,
- gainMult:()=>D(hasChallenge('g',12)?2:1),gainExp:()=>D(1),
+ gainMult:()=>D(hasChallenge('g',12)?2:1).mul(hasUpgrade('r',12)?2:1),gainExp:()=>D(1),
  passiveGeneration:()=>hasMilestone('o',1) ? .2 : (hasUpgrade('f',12) ? .025 : 0),
  milestones:{
   0:{requirementDescription:'3 total facets',effectDescription:'Open the tuning fork.',done:()=>player.f.total.gte(3)},
@@ -84,7 +84,7 @@ addLayer('o',{
  name:'Observatory',symbol:'O',row:2,color:'#acacff',branches:[['f','#ffcd89',7],['g','#f5bdda',7]],
  type:'normal',resource:'stars',baseResource:'facets',baseAmount:()=>player.f.points,
  requires:D(40),softcap:D(8),softcapPower:D(.12),exponent:.6,startData:unlockedData,layerShown:()=>found()>=8,
- gainMult:()=>D(1),gainExp:()=>D(1),
+ gainMult:()=>D(hasUpgrade('h',12)?1.5:1),gainExp:()=>D(1),
  milestones:{
   0:{requirementDescription:'1 star',effectDescription:'Keep quarry upgrades on reset.',done:()=>player.o.total.gte(1)},
   1:{requirementDescription:'4 stars',effectDescription:'Recover a fifth of your facet gain each second.',done:()=>player.o.total.gte(4)}
