@@ -29,3 +29,9 @@ function getPointGen(){
  if(player.g.surge>0)gain=gain.mul(3)
  return gain.mul(player.g.points.add(1).pow(.35))
 }
+
+// TMT 2.7 checks player.autosave at unload, but stores it in options.
+// Flush the final partial autosave interval with the native serializer.
+window.addEventListener('pagehide',()=>{
+ if(player && options.autosave && player.versionType===modInfo.id)save()
+})
