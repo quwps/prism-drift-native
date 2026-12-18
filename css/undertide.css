@@ -1,4 +1,4 @@
-body,#treeTab,.treeTab{background-color:#091321;background-image:radial-gradient(#264156 1px,transparent 1px);background-size:27px 27px}
+body{background-color:#091321;background-image:radial-gradient(#264156 1px,transparent 1px);background-size:27px 27px}
 .specimen{display:block;width:180px;margin:auto;image-rendering:pixelated;filter:drop-shadow(0 8px 18px #36c5dc33)}
 .a.achievement{background-color:#132338;background-size:85% 85%;background-position:center top;background-repeat:no-repeat;border:1px solid #45688a;border-radius:12px;width:clamp(88px,26vw,140px);height:130px;position:relative}
 .a.achievement h3{position:absolute;bottom:5px;left:0;width:100%;color:white;font-size:clamp(10px,2vw,13px)}
@@ -9,3 +9,26 @@ body,#treeTab,.treeTab{background-color:#091321;background-image:radial-gradient
 .scale .lit{background:#64e7ce;color:black}
 .treeNode{box-shadow:inset 0 -7px #06102344,0 0 20px #72dcff33}
 @media(max-width:600px){.challenge{width:43vw!important;min-width:0;font-size:11px}.challenge h2{font-size:15px}.upg{max-width:44vw}.buyable{max-width:85vw}}
+#app{isolation:isolate}
+#treeTab{background:transparent}
+.treeNode{color:#0a1a30;font-weight:800}
+.treeNode:after{display:block;font-size:11px;letter-spacing:.2px}
+#q:after{content:'Quarry'}
+#a:after{content:'Archive'}
+#g:after{content:'Instruments'}
+#f:after{content:'Facets'}
+#o:after{content:'Stars'}
+.upg,.buyable,.clickable,.challenge{margin:4px;border-radius:18px;line-height:1.35}
+.upg,.buyable,.clickable{font-size:13px}
+.upg.locked,.buyable.locked,.challenge.locked{background:#253450;color:#e8f4ff;border:1px solid #638099}
+.popup-container{pointer-events:none}
+.popup-container .popup:nth-child(n+3){display:none}
+#app:not(:has(#treeCanvas)) .popup-container{display:none}
+@media(max-width:600px){
+ .popup-container{top:auto;bottom:10px;right:10px;width:220px;font-size:10px}
+ .popup-container .popup{width:100%;padding:6px;min-height:28px}
+ .popup-container .popup:nth-child(n+2){display:none}
+ .clickable{max-width:39vw}
+ .challenge{max-width:40vw}
+ .challenge button{max-width:34vw}
+}

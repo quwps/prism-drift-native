@@ -64,7 +64,7 @@ addLayer('q',{
  }
 })
 addLayer('f',{
- name:'Lapidary',symbol:'F',row:1,position:0,color:'#ffc879',branches:['q'],
+ name:'Lapidary',symbol:'F',row:1,position:0,color:'#ffc879',branches:[['q','#6fcfc4',7]],
  type:'normal',resource:'facets',baseResource:'dust',baseAmount:()=>player.points,
  requires:D(60),exponent:.5,startData:unlockedData,layerShown:()=>found()>=1,
  gainMult:()=>D(hasChallenge('g',12)?2:1),gainExp:()=>D(1),
@@ -81,9 +81,9 @@ addLayer('f',{
  line(()=>'Cutting clears dust and quarry tools. Total facets multiply dust by '+format(player.f.total.add(1).sqrt())+'. At 40 unspent facets, raise a star.'),'milestones','upgrades']
 })
 addLayer('o',{
- name:'Observatory',symbol:'O',row:2,color:'#acacff',branches:['f','g'],
+ name:'Observatory',symbol:'O',row:2,color:'#acacff',branches:[['f','#ffcd89',7],['g','#f5bdda',7]],
  type:'normal',resource:'stars',baseResource:'facets',baseAmount:()=>player.f.points,
- requires:D(40),exponent:.6,startData:unlockedData,layerShown:()=>found()>=8,
+ requires:D(40),softcap:D(8),softcapPower:D(.12),exponent:.6,startData:unlockedData,layerShown:()=>found()>=8,
  gainMult:()=>D(1),gainExp:()=>D(1),
  milestones:{
   0:{requirementDescription:'1 star',effectDescription:'Keep quarry upgrades on reset.',done:()=>player.o.total.gte(1)},
@@ -94,7 +94,7 @@ addLayer('o',{
   12:{title:'Bell rope',description:'Double instrument payouts.',cost:D(4)}
  },
  tabFormat:['main-display','prestige-button','resource-display',
- line(()=>'Raising stars resets facets and tools. Instruments and the archive survive. '+formatWhole(player.o.total)+' lifetime stars · ×'+format(player.o.total.add(1).pow(1.6))+' production.'),
+ line(()=>'Star gains soften after 8 per reset. Raising stars resets facets and tools. Instruments and the archive survive. '+formatWhole(player.o.total)+' lifetime stars · ×'+format(player.o.total.add(1).pow(1.6))+' production.'),
  'milestones','upgrades']
 })
 let resonator
@@ -129,7 +129,7 @@ function pour(n){
   }}
 }
 addLayer('g',{
- name:'Instruments',symbol:'I',position:1,row:1,color:'#f9a1c3',branches:['q'],
+ name:'Instruments',symbol:'I',position:1,row:1,color:'#f9a1c3',branches:[['q','#6fcfc4',7]],
  type:'none',resource:'chords',startData:()=>({...unlockedData(),sound:false,phase:0,hits:0,pours:0,load:0,surge:0,streak:0,baseline:0}),
  doReset(){},layerShown:()=>hasMilestone('f',0)||found()>=8,
  update(dt){
@@ -190,7 +190,7 @@ reels[41]={title:'Continue',unlocked:()=>player.a.reel>=0,canClick:()=>true,
  onClick(){if(++player.a.frame>1)player.a.reel=-1}}
 reels[42]={title:'Skip',unlocked:()=>player.a.reel>=0,canClick:()=>true,onClick(){player.a.reel=-1}}
 addLayer('a',{
- name:'Archive',symbol:'A',color:'#90ceff',type:'none',row:0,position:1,branches:['q'],
+ name:'Archive',symbol:'A',color:'#90ceff',type:'none',row:0,position:1,branches:[['q','#6fcfc4',7]],
  startData:()=>({...unlockedData(),reel:-1,frame:0}),doReset(){},layerShown:()=>found()>0,
  achievements:cabinet,achievementPopups:false,clickables:reels,
  tabFormat:{
