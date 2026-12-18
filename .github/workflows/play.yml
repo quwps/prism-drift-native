@@ -1,0 +1,27 @@
+name: Chromium expedition
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.56.1 && npx playwright install chromium --only-shell
+      - run: |
+          mkdir captures
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            export GAME_URL=https://quwps.github.io/prism-drift-native/
+          else
+            python3 -m http.server 8080 &
+          fi
+          node tests/browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-captures
+          path: captures/
