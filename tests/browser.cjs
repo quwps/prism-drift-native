@@ -2,7 +2,7 @@ const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const fs=require('node:fs')
 ;(async()=>{
- const browser=await chromium.launch()
+ const browser=await chromium.launch({channel:'chrome'})
  try{
  const page=await browser.newPage({viewport:{width:1280,height:860}})
  const url=process.env.GAME_URL||'http://127.0.0.1:8080/'

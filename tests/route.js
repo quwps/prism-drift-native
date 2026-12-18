@@ -40,7 +40,7 @@ function expedition(){
  check(hasMilestone('o',1)&&player.f.points.eq(0),'star reset')
  purchase('o',11);purchase('o',12)
  advance(10);purchase('q',11);purchase('q',12)
- for(let i=0;i<150&&!isEndgame();i++)advance(60)
+ for(let i=0;i<150&&found()<96;i++)advance(60)
  if(player.o.total.lt(12))reset("o")
  check(isEndgame()&&player.a.achievements.length===98&&player.q.milestones.length===12,'finish')
  for(let id of [11,12,21,22,31,32]){
