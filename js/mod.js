@@ -1,21 +1,28 @@
 let modInfo = {
  name:"Prism Drift · The Undertide", id:"quwps-undertide-1", author:"quwps",
  pointsName:"dust", initialStartPoints:new Decimal(0), offlineLimit:72,
- modFiles:["layers.js","horizon.js","tree.js"],
+ modFiles:["layers.js","horizon.js","passage.js","tree.js"],
  discordName:"",discordLink:""
 }
-let VERSION={num:2,name:"Beyond the Bell"}
-let changelog="Beyond the Bell · Six new layers, four crossings and a lighthouse beyond the drowned station."
-let winText="The eight lenses turn together. Across the sea, a hundred lost ships answer the light."
+let VERSION={num:3,name:"Seven Soundings"}
+let changelog="Seven Soundings · Timed growth, a field journal and six seas beyond the Beacon."
+let winText="The last ship enters the harbor. You leave the buoy ringing for the next keeper."
 var doNotCallTheseFunctionsEveryTick=[],backgroundStyle={}
-var displayThings=[()=>found()+" / 96 minerals · "+(found()<96?"Next: "+stones[found()]:"Collection complete"),()=>firstVoyage()?"Beacon · "+player.t.points+" / 8 lenses · "+crossings()+" / 4 crossings":found()>=24?"Follow the brine branch · B":"Brine opens at 24 minerals"]
-function addedPlayerData(){return {}}
+var displayThings=[()=>surveyTitle(),()=>surveyClock()]
+function addedPlayerData(){return {survey:{sea:0,count:0,seconds:0,elapsed:0}}}
 function getStartPoints(){return new Decimal(0)}
 function canGenPoints(){return true}
 function maxTickLength(){return 72*3600}
-function fixOldSave(version){if(version<2)player.keepGoing=false}
+function fixOldSave(version){if(version>=3)return
+ player.keepGoing=false
+ const taken=player.a.achievements.filter(id=>Number(id)<331).length
+ const previous=Math.floor(player.q.total.max(1).div(10).log(1.32).toNumber()+1+1e-10)
+ player.survey.count=Math.min(96,Math.max(taken,previous,0))
+ if(player.t.lit)player.survey={sea:1,count:0,seconds:0,elapsed:0}
+ if(player.tab==='tmp.gameEnded')player.tab='q'
+}
 function firstVoyage(){return found()===96 && player.o.total.gte(12)}
-function isEndgame(){return player.t.lit}
+function isEndgame(){return player.survey.sea===7}
 function getPointGen(){
  let gain=player.o.total.add(1).pow(1.6).mul(1+found()/24)
  if(!inChallenge('g',11)){

@@ -6,9 +6,13 @@ function expedition(){
  const press=(l,id)=>{updateTemp();clickClickable(l,id);updateTemp()}
  const reset=l=>{updateTemp();check(tmp[l].canReset,'reset '+l);doReset(l);advance(.1)}
  advance(12)
- check(found()>=1,'first find')
+ check(found()===0&&!tmp.q.upgrades[12].unlocked,'opening lock')
+ advance(1799-player.survey.elapsed)
+ check(found()===0,'early quartz')
+ advance(1.01)
+ check(found()===1&&earned(1)&&!tmp.q.buyables[11].unlocked,'first find')
  purchase('q',11)
- advance(30)
+ advance(5*3600)
  purchase('q',12)
  buyBuyable('q',11)
  check(lensCount().eq(1),'bit')
@@ -16,7 +20,7 @@ function expedition(){
  reset('f')
  check(lensCount().eq(0)&&hasMilestone('f',1),'facet reset')
  purchase('f',11);purchase('f',12)
- advance(120)
+ advance(18*3600)
  check(found()>=24,'trials')
  startChallenge('g',12)
  for(const n of [10,11,12,13,14,15]){
@@ -40,7 +44,7 @@ function expedition(){
  check(hasMilestone('o',1)&&player.f.points.eq(0),'star reset')
  purchase('o',11);purchase('o',12)
  advance(10);purchase('q',11);purchase('q',12)
- for(let i=0;i<150&&found()<96;i++)advance(60)
+ while(found()<96)advance(Math.min(3600,259200-player.survey.elapsed+.1))
  if(player.o.total.lt(12))reset("o")
  check(firstVoyage()&&player.a.achievements.length===98&&player.q.milestones.length===12,'finish')
  for(let id of [11,12,21,22,31,32]){
@@ -117,6 +121,55 @@ function beyond(ignite=true){
   buy("t",id)
  }
  assert(!tmp.t.canReset&&crossings()===4,'limit')
- if(ignite){tap('t',12);assert(isEndgame(),'ignite')}
+ if(ignite){tap('t',12);assert(player.survey.sea===1&&!isEndgame(),'ignite')}
  return [atSea(),crossings(),counters(),player.timePlayed]
+}
+
+function seven(final=true){
+ const check=(v,why)=>{if(!v)throw Error(why+' · sea '+player.survey.sea)}
+ const tick=dt=>{updateTemp();gameLoop(dt);updateTemp()}
+ const press=(id,key)=>{updateTemp();clickClickable(id,key);updateTemp()}
+ const s=player.survey
+ for(let n=1;n<=6;n++){
+  const id=passageFor(n),k=(n-1)%2,p=player[id],challenge=11+k
+  check(s.sea===n&&s.count===0,'start')
+  for(let i=0;i<96;i++){
+   const seconds=duration(n,i)
+   check(seconds>=1800&&seconds<=3600,'duration')
+   tick(seconds-s.seconds+.001)
+   check(s.count===i+1,'count')
+   for(let j=0;j<3;j++){
+    const goal=milestonesOfSea[j],key=11+10*k+j
+    if(i+1<goal)check(!tmp[id].upgrades[key].unlocked,'license early')
+    if(i+1===goal){
+     check(hasAchievement('journal',awardsAt(n,j)),'rank')
+     buyUpg(id,key);check(hasUpgrade(id,key),'project '+key)
+    }
+   }
+  }
+  check(!tmp[id].canReset,'trial lock')
+  startChallenge(id,challenge);tick(.1)
+  for(let win=0;win<=k;win++){
+   if(id==='wake'){
+    const target=k?'ALES':'SEAL',queue=[[p.word,[]]],seen=new Set()
+    for(const [word,path] of queue){
+     if(word===target){for(const key of path)press(id,key);break}
+     if(seen.has(word))continue
+     seen.add(word)
+     queue.push([word.slice(1)+word[0],path.concat(11)],[word[1]+word[0]+word.slice(2),path.concat(12)])
+    }
+   }else if(id==='choir'){
+    const notes=song()
+    for(const note of k?notes.reverse():notes)press(id,[11,12,21][note])
+   }else{
+    const [a,b]=k?[12,21]:[21,12]
+    for(const key of [a,11,b,a,22,11,a])press(id,key)
+   }
+   check(p.wins-p.start===win+1,'puzzle')
+  }
+  tick(.1);startChallenge(id,challenge);tick(.1)
+  check(hasChallenge(id,challenge)&&tmp[id].canReset,'trial completion')
+  if(n<6||final){doReset(id);tick(.01);check(p.points.eq(k+1),'prestige')}
+ }
+ return {growth:s.elapsed/3600,elapsed:player.timePlayed/3600,sea:s.sea}
 }

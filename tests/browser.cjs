@@ -17,15 +17,24 @@ const fs=require('node:fs')
  assert.equal(await page.locator('#o').count(),0)
  await page.evaluate(()=>{gameLoop(20);updateTemp()})
  await page.click('#upgrade-q-11')
+ for(let i=0;i<4;i++){
+  await page.click('#clickable-tree-tab-'+(11+i))
+  assert(await page.evaluate(i=>player.tab==='journal'&&player.subtabs.journal.mainTabs===fieldTabs[i],i))
+  await snap('home'+i)
+ }
+ await page.click('#clickable-journal-21')
+ await page.waitForSelector('#clickable-wheel-11')
+ await page.evaluate(()=>{gameLoop(1800);updateTemp()})
  await page.click('#a')
  await page.click('#clickable-a-11')
  await snap('story')
  await page.click('#clickable-a-42')
  await page.evaluate(()=>{save();options.autosave=false;const key=getModID(),data=JSON.parse(decodeURIComponent(escape(atob(localStorage[key]))));data.time-=90000;localStorage[key]=btoa(unescape(encodeURIComponent(JSON.stringify(data))))})
  await page.reload()
- await page.waitForFunction(()=>player.q.total.gt(180))
+ await page.waitForFunction(()=>player.survey.elapsed>1900)
  assert(await page.evaluate(()=>hasUpgrade('q',11)))
  console.log('Reload and offline credit passed')
+ await page.evaluate(()=>{gameLoop(21600);updateTemp()})
  await page.click('#g')
  // Tap the actual output in this test context without changing the speaker path.
  await page.evaluate(()=>{
@@ -70,9 +79,10 @@ const fs=require('node:fs')
  await run.evaluate(()=>{
   save()
   const key=getModID(), data=JSON.parse(decodeURIComponent(escape(atob(localStorage[key]))))
+  delete data.survey
   data.version=1
   data.keepGoing=true
-  for(const id of ['b','h','r','c','t','d']){
+  for(const id of ['b','h','r','c','t','d','wake','choir','haven','journal','wheel']){
    delete data[id];delete data.subtabs[id];delete data.infoboxes[id]
   }
   localStorage[key]=btoa(unescape(encodeURIComponent(JSON.stringify(data))))
@@ -80,8 +90,8 @@ const fs=require('node:fs')
  })
  await run.reload()
  await run.waitForSelector('#t')
- assert(await run.evaluate(()=>firstVoyage()&&!tmp.gameEnded&&!player.keepGoing&&player.a.achievements.length===98&&VERSION.num===2))
- console.log('Completed v1 save shape upgraded to v2')
+ assert(await run.evaluate(()=>firstVoyage()&&!tmp.gameEnded&&!player.keepGoing&&player.a.achievements.length===98&&VERSION.num===3))
+ console.log('Completed v1 save shape upgraded to v3')
  await run.waitForFunction(()=>!document.querySelector('.popup'))
  for(const [id,tab,key] of [['b','Valves',23],['r','Dive',11],['h','Kiln',22],['c','Helm',23],['d','Trials'],['t','Tower']]){
   await run.locator('#'+id).click()
@@ -113,11 +123,34 @@ const fs=require('node:fs')
  assert.match(await run.locator('button.t.reset').innerText(),/eight lenses installed/i)
  await run.screenshot({path:'captures/lantern.png'})
  await run.click('#clickable-t-12')
+ await run.waitForSelector('#wake')
+ await run.click('#wake')
+ await run.screenshot({path:'captures/wake.png'})
+ await run.evaluate(()=>{
+  save()
+  const key=getModID(), data=JSON.parse(decodeURIComponent(escape(atob(localStorage[key]))))
+  data.version=2;delete data.survey;data.tab='t'
+  for(const id of ['wake','choir','haven','journal','wheel']){
+   delete data[id];delete data.subtabs[id];delete data.infoboxes[id]
+  }
+  localStorage[key]=btoa(unescape(encodeURIComponent(JSON.stringify(data))))
+  options.autosave=false
+ })
+ await run.reload()
+ await run.waitForSelector('#wake')
+ assert(await run.evaluate(()=>atSea()===8&&player.survey.sea===1&&!isEndgame()))
+ console.log('Completed v2 save upgraded to Wake')
+ const result=await run.evaluate(fs.readFileSync('tests/route.js','utf8')+';seven(false)')
+ console.log('Post-Beacon growth hours',result.growth)
+ assert(Math.abs(result.growth-432)<.001)
+ await run.click('#haven')
+ await run.screenshot({path:'captures/haven.png'})
+ await run.click('.haven.reset')
  await run.waitForFunction(()=>tmp.gameEnded)
  await run.screenshot({path:'captures/end.png'})
- const images=await run.evaluate(async()=>Promise.all(Array.from({length:98},async(_,i)=>{let img=new Image();img.src=crystal(i);await img.decode();return img.naturalWidth>0})))
+ const images=await run.evaluate(async()=>Promise.all(Array.from({length:672},async(_,i)=>{let img=new Image();img.src=crystal(i);await img.decode();return img.naturalWidth>0})))
  assert(images.every(Boolean))
  assert.deepEqual(errors,[])
- console.log('All 98 illustrations decoded. No uncaught errors.')
+ console.log('All 672 crystal illustrations decoded. No uncaught errors.')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

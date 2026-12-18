@@ -13,9 +13,10 @@ const seams=[
  ['Bell Tower','Andalusite Sillimanite Cordierite Scapolite Enstatite Diopside Cristobalite Tridymite']
 ]
 const stones=seams.flatMap(x=>x[1].split(' '))
-const depth=i=>new Decimal(10).mul(Decimal.pow(1.32,i))
-function found(){return Math.max(0,Math.min(96,Math.floor(player.q.total.max(1).div(10).log(1.32).toNumber()+1+1e-10)))}
-const crystal=i=>'resources/minerals/'+i+'.svg'
+function found(){return player.survey.sea?96:player.survey.count}
+function medalAt(i){return 11+10*Math.floor(i/3)+i%3}
+function earned(n){return hasAchievement('a',medalAt(n-1))}
+const crystal=i=>'resources/soundings/'+i+'.png'
 function portrait(i){
  return '<img class="specimen" alt="'+stones[i]+'" src="'+crystal(i)+'"><h2>'+stones[i]+'</h2><br>'+seams[Math.floor(i/8)][0]
 }
@@ -29,6 +30,7 @@ addLayer('q',{
  // Keep the geological record through every prestige.
  doReset(){layerDataReset('q',['total','milestones','auto',...(hasMilestone('o',0)?['upgrades']:[])])},
  update(dt){
+  advanceSurvey(dt)
   // Split offline ticks at the end of a timed chord. TMT has credited the whole tick.
   const expired=player.g.surge>0 ? Math.max(0,dt-player.g.surge) : 0
   const excess=tmp.pointGen.mul(expired*2/3)
@@ -39,24 +41,24 @@ addLayer('q',{
  },
  automate(){if(hasMilestone('f',1)&&player.q.auto&&layers.q.buyables[11].canAfford())buyBuyable('q',11)},
  buyables:{11:{
-  title:'Diamond bit',cost:x=>D(14).mul(Decimal.pow(2,x)),
+  title:'Diamond bit',unlocked:()=>earned(2),cost:x=>D(14).mul(Decimal.pow(2,x)),
   display(){return 'Dust ×'+lensCount().add(1)+'<br>Next bit · '+format(this.cost())+' grit'},
   canAfford(){return player.q.points.gte(this.cost())},
   buy(){player.q.points=player.q.points.sub(this.cost());addBuyables('q',11,D(1))}
  }},
  upgrades:{
   11:{title:'Wash pan',description:'Triple dust and grit.',cost:D(8)},
-  12:{title:'Sluice',description:'Quadruple production.',cost:D(80)}
+  12:{title:'Sluice',unlocked:()=>earned(1),description:'Quadruple production.',cost:D(80)}
  },
  milestones:Object.fromEntries(seams.map(([name],i)=>[i,{
   requirementDescription:name+' · '+8*(i+1)+' finds',
-  effectDescription:i===0?'Open the signal bench.':i===2?'Open the second trial.':'Recover this seam in the archive.',
+  effectDescription:()=>shoreLog[i],
   done:()=>found()>=8*(i+1)
  }])),
  tabFormat:{
   Dig:{content:[
-   line(()=>portrait(Math.min(95,found()))),'blank',
-   line(()=>found()===96?'All seams mapped':'Next find at '+format(depth(found()))+' lifetime dust · '+format(player.q.total)+' collected'),
+   line(()=>surveyPanel()),'blank',
+   line(()=>nextLicense()),
    'blank',line(()=>format(player.q.points)+' grit · spend on tools below. Cut facets at 60 dust.'),
    'upgrades','buyables',line(()=>'+4.17% base production per mineral. Earn 12 stars and collect all 96 to open Charts.')
   ]},
@@ -74,11 +76,11 @@ addLayer('f',{
   1:{requirementDescription:'8 total facets',effectDescription:'Automatic diamond bits',done:()=>player.f.total.gte(8),toggles:[['q','auto']]}
  },
  upgrades:{
-  11:{title:'Refraction',description:'Dust ×4.',cost:D(2)},
-  12:{title:'Rain wheel',description:'Earn 2.5% of reset gain per second.',cost:D(6)}
+  11:{title:'Refraction',unlocked:()=>earned(3),description:'Dust ×4.',cost:D(2)},
+  12:{title:'Rain wheel',unlocked:()=>earned(6),description:'Earn 2.5% of reset gain per second.',cost:D(6)}
  },
  tabFormat:['main-display','prestige-button','resource-display',
- line(()=>'Cutting clears dust and quarry tools. Total facets multiply dust by '+format(player.f.total.add(1).sqrt())+'. At 40 unspent facets, raise a star.'),'milestones','upgrades']
+ line(()=>nextLicense()),line(()=>'Cutting clears dust and quarry tools. Total facets multiply dust by '+format(player.f.total.add(1).sqrt())+'. At 40 unspent facets, raise a star.'),'milestones','upgrades']
 })
 addLayer('o',{
  name:'Observatory',symbol:'O',row:2,color:'#acacff',branches:[['f','#ffcd89',7],['g','#f5bdda',7]],
@@ -90,11 +92,11 @@ addLayer('o',{
   1:{requirementDescription:'4 stars',effectDescription:'Recover a fifth of your facet gain each second.',done:()=>player.o.total.gte(4)}
  },
  upgrades:{
-  11:{title:'Sun mirror',description:'Dust ×8',cost:D(2)},
-  12:{title:'Bell rope',description:'Double instrument payouts.',cost:D(4)}
+  11:{title:'Sun mirror',unlocked:()=>earned(12),description:'Dust ×8',cost:D(2)},
+  12:{title:'Bell rope',unlocked:()=>earned(16),description:'Double instrument payouts.',cost:D(4)}
  },
  tabFormat:['main-display','prestige-button','resource-display',
- line(()=>'Star gains soften after 8 per reset. Raising stars resets facets and tools. Instruments and the archive survive. '+formatWhole(player.o.total)+' lifetime stars · ×'+format(player.o.total.add(1).pow(1.6))+' production.'),
+ line(()=>nextLicense()),line(()=>'Star gains soften after 8 per reset. Raising stars resets facets and tools. Instruments and the archive survive. '+formatWhole(player.o.total)+' lifetime stars · ×'+format(player.o.total.add(1).pow(1.6))+' production.'),
  'milestones','upgrades']
 })
 let resonator
@@ -166,12 +168,12 @@ addLayer('g',{
 const cabinet={}
 stones.forEach((name,i)=>{
  cabinet[11+10*Math.floor(i/3)+i%3]={
-  name,done:()=>found()>i,image:crystal(i),tooltip:seams[Math.floor(i/8)][0]+' · '+Math.ceil(depth(i).toNumber()).toLocaleString()+' dust',
+  name,done:()=>found()>i,image:crystal(i),tooltip:seams[Math.floor(i/8)][0]+' · Find '+(i+1),
   unlocked:()=>found()>i
  }
 })
 for(const [id,name,test,img] of [[331,'Perfect pitch',()=>player.g.streak>=5,96],[332,'Low tide',()=>player.g.unbroken>=6,97]]){
- cabinet[id]={name,image:crystal(img),done:test,unlocked:()=>hasAchievement('a',id)}
+ cabinet[id]={name,image:'resources/minerals/'+img+'.svg',done:test,unlocked:()=>hasAchievement('a',id)}
 }
 const logs=[
  [1,'The buoy','The first quartz chip ticks inside your palm.','A call sign flashes through the salt. It belongs to a station under the reef.'],

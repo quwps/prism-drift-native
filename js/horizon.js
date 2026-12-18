@@ -85,8 +85,8 @@ addLayer('b',{
  buyables:{11:machine('b','Siphon',45)},
  upgrades:{
   11:seaUpgrade('Salt drill','Double quarry production.',60),
-  12:seaUpgrade('Intake','Triple brine flow.',240),
-  21:seaUpgrade('Organ pipes','Held chords multiply brine by 1 + log₁₀(chords + 1).',950)
+  12:{...seaUpgrade('Intake','Triple brine flow.',240),unlocked:()=>earned(28)},
+  21:{...seaUpgrade('Organ pipes','Held chords multiply brine by 1 + log₁₀(chords + 1).',950),unlocked:()=>earned(36)}
  },
  update(dt){produce('b',dt)},
  tabFormat:{
@@ -113,9 +113,9 @@ addLayer('r',{
  buyables:{11:machine('r','Nursery',70)},
  upgrades:{
   11:seaUpgrade('Moon pool','Triple pearl growth.',90),
-  12:seaUpgrade('Nacre','Double facet gain.',250),
-  21:seaUpgrade('Pearl eye','Held facets increase growth logarithmically.',750),
-  22:seaUpgrade('Resin','Reduce leak risk from 10 to 6 percentage points per depth.',1200)
+  12:{...seaUpgrade('Nacre','Double facet gain.',250),unlocked:()=>earned(64)},
+  21:{...seaUpgrade('Pearl eye','Held facets increase growth logarithmically.',750),unlocked:()=>earned(72)},
+  22:{...seaUpgrade('Resin','Reduce leak risk from 10 to 6 percentage points per depth.',1200),unlocked:()=>earned(88)}
  },
  update(dt){produce('r',dt)},
  clickables:{
@@ -155,8 +155,8 @@ addLayer('h',{
  buyables:{11:machine('h','Crucible',65)},
  upgrades:{
   11:seaUpgrade('Baffles','Triple glass production.',80),
-  12:seaUpgrade('Silvering','Increase star gain by 50% before the softcap.',320),
-  21:seaUpgrade('Solar oven','Held stars increase glass production logarithmically.',840)
+  12:{...seaUpgrade('Silvering','Increase star gain by 50% before the softcap.',320),unlocked:()=>earned(40)},
+  21:{...seaUpgrade('Solar oven','Held stars increase glass production logarithmically.',840),unlocked:()=>earned(56)}
  },
  update(dt){produce('h',dt)},
  clickables:{
@@ -329,11 +329,11 @@ addLayer('t',{
  }])),
  clickables:{
   11:{...seaButton('Auto crews',()=>player.t.tend=!player.t.tend),unlocked:()=>atSea()>=3,display:()=>player.t.tend?'On · tap to pause':'Off · tap to resume'},
-  12:seaButton('Ignite beacon',()=>{player.t.lit=true;chime(24);save()},()=>atSea()>=8&&crossings()===4)
+  12:seaButton('Ignite beacon',()=>{player.t.lit=true;newSea();chime(24);save()},()=>!player.t.lit&&atSea()>=8&&crossings()===4)
  },
  tabFormat:{
   Tower:{content:[seaText(lantern),'main-display','prestige-button','resource-display',
-  seaText(()=>atSea()<8?'Each lens adds 35% base output and one quarry multiplier. Spend all charts and lose survey crews until lens 6. Keep all other progress.':'All eight lenses installed. Complete all crossings and ignite.'),
+  seaText(()=>player.t.lit?'The beacon reveals a second coastline. Open Wake below the tower.':atSea()<8?'Each lens adds 35% base output and one quarry multiplier. Spend all charts and lose survey crews until lens 6. Keep all other progress.':'All eight lenses installed. Complete all crossings and ignite.'),
   seaText(()=>crossings()+' / 4 crossings'),'clickables']},
   Projects:{unlocked:()=>atSea()>=2,content:[seaText(()=>'New projects at lenses 2–7. Spend supplies from other layers. Previous wins count.'),'upgrades']},
   Log:{content:['milestones']}

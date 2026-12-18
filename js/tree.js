@@ -17,7 +17,12 @@ addNode("blank", {
 
 
 addLayer("tree-tab", {
-    tabFormat: [["tree", function() {return (layoutInfo.treeLayout ? layoutInfo.treeLayout : TREE_LAYERS)}]],
+    clickables:Object.fromEntries([0,1,2,3].map(i=>[11+i,{
+        title:()=>fieldEntry(i).title,
+        canClick:()=>true,
+        onClick(){fieldEntry(i).onClick()}
+    }])),
+    tabFormat: ["clickables",["tree", function() {return (layoutInfo.treeLayout ? layoutInfo.treeLayout : TREE_LAYERS)}]],
     previousTab: "",
     leftTab: true,
 })
