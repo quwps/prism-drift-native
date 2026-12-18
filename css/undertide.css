@@ -33,4 +33,4 @@ body{background-color:#091321;background-image:radial-gradient(#264156 1px,trans
  .challenge button{max-width:34vw}
 }
 /* In single-tab mode the tree is unmounted before the next canvas redraw. */
-#app:not(:has(#treeTab)) #treeCanvas{visibility:hidden}
+#app:not(:has(#treeTab)) #treeCanvas{display:none}
