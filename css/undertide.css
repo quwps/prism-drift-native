@@ -67,3 +67,9 @@ body{background-color:#091321;background-image:radial-gradient(#264156 1px,trans
 .kiln i{display:block;width:12px;height:24px;background:#344457}
 .kiln .hot{background:#ffa27f}
 .kiln .goal{background:#ffe293;box-shadow:0 0 12px #ffd074}
+@media(max-width:600px){
+ .upgRow:has(>div>.upgAlign>[id^="clickable-b-"]),
+ .upgRow:has(>div>.upgAlign>[id^="clickable-c-"]){flex-wrap:nowrap;width:94vw}
+ .upgAlign:has(>[id^="clickable-b-"]),.upgAlign:has(>[id^="clickable-c-"]){margin:0 2px!important}
+ [id^="clickable-b-"],[id^="clickable-c-"]{min-height:88px;width:28vw;padding:2px}
+}

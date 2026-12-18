@@ -301,6 +301,10 @@ addLayer('t',{
  startData:()=>({unlocked:true,points:seaNumber(0),lit:false,tend:true}),
  requires:seaNumber(600),base:3,exponent:1,roundUpCost:true,
  layerShown:firstVoyage,resetsNothing:true,
+ prestigeButtonText(){
+  if(atSea()>=8)return 'All eight lenses installed'
+  return 'Install lens '+(atSea()+1)+'<br><br>'+formatWhole(player.c.points)+' / '+formatWhole(getNextAt('t'))+' charts'
+ },
  canReset:()=>firstVoyage()&&atSea()<8&&player.c.points.gte(getNextAt('t')),
  onPrestige(){
   player.c.points=seaNumber(0)
