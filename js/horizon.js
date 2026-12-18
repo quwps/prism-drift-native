@@ -65,12 +65,14 @@ function payout(id){
 
 // Each valve toggles one adjacent pair. Even parity guarantees a solution.
 const masks=[3,6,12,24,17]
+const valveMask=i=>atDepth(11)?(1<<i)|(1<<((i+2)%5)):masks[i]
+const valveLabel=i=>(i+1)+' + '+((i+(atDepth(11)?2:1))%5+1)
 const locks=[27,10,12,18,30,23,9,15,20,5]
 const valveButtons={}
-masks.forEach((mask,i)=>{
- valveButtons[[11,12,13,21,22][i]]=seaButton(['1 + 2','2 + 3','3 + 4','4 + 5','5 + 1'][i],()=>{
+masks.forEach((_,i)=>{
+ valveButtons[[11,12,13,21,22][i]]=seaButton(()=>valveLabel(i),()=>{
   const b=player.b
-  b.mask^=mask
+  b.mask^=valveMask(i)
   if(!b.mask){
    b.wins++;b.mask=locks[b.wins%locks.length];payout('b')
   }
@@ -97,6 +99,7 @@ addLayer('b',{
 
 // Dive with a visible leak risk. A leak costs all unsecured pearls.
 const catchSize=()=>1+((player.r.seed>>>8)%4)
+const safeDepth=()=>atDepth(12)?4:3
 const leak=()=>Math.min(80,player.r.depth*(hasUpgrade('r',22)?6:10))
 function dive(){
  const r=player.r
@@ -120,7 +123,7 @@ addLayer('r',{
   12:seaButton('Surface',()=>{
    const r=player.r
    addPoints('r',seaNumber(r.cargo*returnPower()))
-   if(r.depth>=3){r.dives++;payout('r')}
+   if(r.depth>=safeDepth()){r.dives++;payout('r')}
    r.report='Banked '+r.cargo+' base pearls.';r.cargo=r.depth=0
   },()=>player.r.depth>0)
  },
@@ -128,10 +131,11 @@ addLayer('r',{
   Nursery:{content:shipside('r')},
   Dive:{content:[seaText(()=>'<div class="soundings">'+Array.from({length:8},(_,i)=>i<player.r.depth?'◆':'◇').join(' ')+'</div>'),
    seaText(()=>player.r.report+'<br>Depth '+player.r.depth+' / 8 · Cargo '+player.r.cargo+' · Next leak risk '+leak()+'%'),
-   'clickables',seaText(()=>'Deeper catches scale with depth. Surface at depth 3+ for a bonus. Safe returns · '+player.r.dives)]}
+   'clickables',seaText(()=>'Deeper catches scale with depth. Surface at depth '+safeDepth()+'+ for a bonus. Safe returns · '+player.r.dives)]}
  }
 })
 
+const initialHeat=()=>atDepth(21)?4:0
 const temperatures=[7,11,2,13,5,1,10,4]
 const firing=()=>temperatures[player.h.wins%temperatures.length]
 function heatButton(label,fn){
@@ -139,9 +143,9 @@ function heatButton(label,fn){
   const h=player.h
   h.temp=fn(h.temp);h.moves++
   if(h.temp===firing()){
-   h.wins++;h.report='Annealed in '+h.moves+' moves.';payout('h');h.moves=h.temp=0
+   h.wins++;h.report='Annealed in '+h.moves+' moves.';payout('h');h.moves=0;h.temp=initialHeat()
   }else if(h.temp<0||h.temp>16||h.moves>=5){
-   h.temp=h.moves=0;h.report='Cracked. Start again.'
+   h.temp=initialHeat();h.moves=0;h.report='Cracked. Start again.'
   }else h.report='Heating'
  })
 }
@@ -157,16 +161,25 @@ addLayer('h',{
  update(dt){produce('h',dt)},
  clickables:{
   11:heatButton('Heat +3',x=>x+3),12:heatButton('Vent −2',x=>x-2),
-  21:heatButton('Double',x=>2*x),22:seaButton('Quench',()=>{player.h.temp=player.h.moves=0})
+  21:heatButton('Double',x=>2*x),22:seaButton('Quench',()=>{player.h.temp=initialHeat();player.h.moves=0})
  },
  tabFormat:{
   Glass:{content:shipside('h')},
   Kiln:{content:[seaText(()=>'<h1 class="flame">'+player.h.temp+'° → '+firing()+'°</h1><br>'+player.h.report),
-   'clickables',seaText(()=>'Hit the target in five moves. Stay within 0–16°. Moves left · '+(5-player.h.moves)+' · Panes fired · '+player.h.wins)]}
+   'clickables',seaText(()=>'<div class="kiln">'+Array.from({length:17},(_,n)=>'<i class="'+(n===firing()?'goal':n<=player.h.temp?'hot':'')+'"></i>').join('')+'</div>'),
+   seaText(()=>'Hit the target in five moves. Stay within 0–16°. Moves left · '+(5-player.h.moves)+' · Panes fired · '+player.h.wins)]}
  }
 })
 
 const headings=['Strait','Reef passage','Glass channel']
+function headingDisplay(){
+ const pos=player.c.bearing
+ return '<svg viewBox="0 0 180 164" width="200" role="img" aria-label="Heading '+bearings[pos]+'"><circle cx="90" cy="82" r="58" fill="#1d2543" stroke="#967fc8" stroke-width="2"/>'+
+ bearings.map((dir,i)=>{
+  const angle=i*Math.PI/4
+  return '<text x="'+(90+71*Math.sin(angle))+'" y="'+(86-71*Math.cos(angle))+'" text-anchor="middle" font-size="12" fill="'+(i===buoys()[player.c.mark]?'#ffcf72':'#ede4ff')+'">'+dir+'</text>'
+ }).join('')+'<g transform="rotate('+pos*45+' 90 82)"><path fill="#ffca77" d="M90 29l-9 53h18z"/><path fill="#7868a9" d="M90 135l-9-53h18z"/></g><circle cx="90" cy="82" r="5" fill="#ffffff"/></svg>'
+}
 const courseButtons={}
 headings.forEach((name,i)=>{
  courseButtons[11+i]=seaButton(name,()=>player.c.course=i,()=>player.c.course!==i)
@@ -211,8 +224,8 @@ addLayer('c',{
  tabFormat:{
   Survey:{content:[...shipside('c'),seaText(()=>'Spend 600 charts on the first Beacon lens. Reserve pearls and glass to boost charting.')]},
   Helm:{content:[flowText('c'),seaText(()=>headings[player.c.course]+' · Strait balances both stocks. Side routes use 80% of one stock factor.'),
-   ['clickables',[1]],'blank',
-   seaText(()=>'<div class="compass">'+bearings[player.c.bearing]+'</div>'+player.c.report+' · '+(6-player.c.turns)+' moves left<br>'+
+   ['clickables',[1]],
+   seaText(()=>headingDisplay()+'<br>'+bearings[player.c.bearing]+' · '+player.c.report+' · '+(6-player.c.turns)+' moves left<br>'+
     buoys().map((x,i)=>i<player.c.mark?'✓':bearings[x]).join(' → ')),
    ['clickables',[2]],seaText(()=>'Visit three buoys in order in six moves for 40 seconds of charts. Compass runs clockwise from N through NE, E, SE, S, SW, W, NW. Routes · '+player.c.maps)]}
  }
@@ -222,15 +235,19 @@ const counters=()=>[player.b.wins,player.r.dives,player.h.wins,player.c.maps]
 const crossingNames=['valve clears','deep returns','fired panes','routes']
 const trials={}
 for(const [id,name,threshold,rule,targets,rewardText] of [
- [11,'Salt drought',0,'Brine stops. Solve pairs in Brine works → Valves.',[3,0,0,0],'Double pearl flow.'],
- [12,'Red water',1,'Pearls stop. Bank at depth 3 or deeper in Reef → Dive.',[0,3,0,0],'Double glass flow.'],
- [21,'Cold sun',2,'Glass stops. Fire exact temperatures in Foundry → Kiln.',[0,0,4,0],'Double chart output.'],
+ [11,'Salt drought',0,'Brine stops. Pairs now skip one valve. Solve boards in Brine works → Valves.',[3,0,0,0],'Double pearl flow.'],
+ [12,'Red water',1,'Pearls stop. Bank at depth 4 or deeper in Reef → Dive.',[0,3,0,0],'Double glass flow.'],
+ [21,'Cold sun',2,'Glass stops. Start each firing at 4°. Fire exact temperatures in Foundry → Kiln.',[0,0,4,0],'Double chart output.'],
  [22,'Blank horizon',4,'Chart engines stop. Complete a circuit across all four games.',[1,1,1,2],'Double the flat chart bonus from the three workshops.']
 ]){
  trials[id]={
   name,challengeDescription:rule,rewardDescription:rewardText+' Earn one seal.',
   unlocked:()=>atSea()>=threshold,
-  onEnter(){player.d.start=counters()},
+  onEnter(){
+   player.d.start=counters()
+   if(id===21){player.h.temp=4;player.h.moves=0}
+  },
+  onExit(){if(id===21){player.h.temp=0;player.h.moves=0}},
   goalDescription:()=>targets.map((n,i)=>n?((atDepth(id)?counters()[i]-player.d.start[i]:0)+' / '+n+' '+crossingNames[i]):'').filter(Boolean).join('<br>'),
   canComplete:()=>targets.every((n,i)=>counters()[i]-player.d.start[i]>=n),
   onComplete(){addPoints('d',seaNumber(1))}

@@ -49,7 +49,7 @@ function expedition(){
  return [found(),player.o.total.toString(),player.timePlayed]
 }
 
-function beyond(){
+function beyond(ignite=true){
  const assert=(ok,what)=>{if(!ok)throw Error(what)}
  const tick=n=>{updateTemp();gameLoop(n);updateTemp()}
  const tap=(id,n)=>{updateTemp();clickClickable(id,n);updateTemp()}
@@ -64,16 +64,16 @@ function beyond(){
   throw Error('unsolvable '+state)
  }
  function valves(){
-  const path=solve(player.b.mask,x=>x===0,x=>masks.map((m,i)=>[[11,12,13,21,22][i],x^m]),5)
+  const path=solve(player.b.mask,x=>x===0,x=>masks.map((m,i)=>[[11,12,13,21,22][i],x^valveMask(i)]),5)
   for(const key of path)tap('b',key)
  }
  function cast(){
-  const path=solve(0,x=>x===firing(),x=>[[11,x+3],[12,x-2],[21,x*2]].filter(([,n])=>n>=0&&n<=16),5)
+  const path=solve(player.h.temp,x=>x===firing(),x=>[[11,x+3],[12,x-2],[21,x*2]].filter(([,n])=>n>=0&&n<=16),5)
   for(const key of path)tap('h',key)
  }
  function surface(){
-  for(let i=0;i<100&&player.r.depth<3;i++)tap('r',11)
-  assert(player.r.depth>=3,'dive')
+  for(let i=0;i<100&&player.r.depth<safeDepth();i++)tap('r',11)
+  assert(player.r.depth>=safeDepth(),'dive')
   tap('r',12)
  }
  function voyage(){
@@ -117,7 +117,6 @@ function beyond(){
   buy("t",id)
  }
  assert(!tmp.t.canReset&&crossings()===4,'limit')
- tap('t',12)
- assert(isEndgame(),'ignite')
+ if(ignite){tap('t',12);assert(isEndgame(),'ignite')}
  return [atSea(),crossings(),counters(),player.timePlayed]
 }
