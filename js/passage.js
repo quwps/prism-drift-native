@@ -332,7 +332,7 @@ for(const [idx,id] of passageIds.entries()){
 
 // A low-stakes activity available during the first growth cycle.
 addLayer('wheel',{
- name:'Lap wheel',row:'records',type:'none',layerShown:false,color:'#a2e6cf',
+ name:'Lap wheel',row:'records',type:'none',layerShown:true,color:'#a2e6cf',
  startData:()=>({unlocked:true,points:new Decimal(0),angle:0,streak:0,result:'Strike when the needle enters the brass notch.'}),
  update(dt){player.wheel.angle=(player.wheel.angle+dt*.34)%1},
  clickables:{
