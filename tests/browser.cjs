@@ -27,8 +27,26 @@ const fs=require('node:fs')
  assert(await page.evaluate(()=>hasUpgrade('q',11)))
  console.log('Reload and offline credit passed')
  await page.click('#g')
+ // Tap the actual output in this test context without changing the speaker path.
+ await page.evaluate(()=>{
+  const connect=GainNode.prototype.connect
+  GainNode.prototype.connect=function(destination,...args){
+   if(destination===this.context.destination){
+    const meter=this.context.createAnalyser()
+    connect.call(this,meter)
+    const data=new Float32Array(meter.fftSize)
+    const sample=()=>{
+     meter.getFloatTimeDomainData(data)
+     if(data.some(x=>Math.abs(x)>.001))window.heardNote=true
+     else if(this.context.currentTime<1)requestAnimationFrame(sample)
+    }
+    requestAnimationFrame(sample)
+   }
+   return connect.call(this,destination,...args)
+  }
+ })
  await page.click('#clickable-g-12')
- await page.waitForFunction(()=>resonator.state==='running')
+ await page.waitForFunction(()=>resonator.state==='running' && window.heardNote)
  await page.click('#clickable-g-22')
  await page.click('#clickable-g-22')
  await page.waitForFunction(()=>player.g.pours===1)
@@ -37,6 +55,10 @@ const fs=require('node:fs')
  await page.setViewportSize({width:390,height:844})
  await page.waitForFunction(()=>!tmp.other.splitScreen && !document.querySelector('#treeTab'))
  await snap('mobile')
+ assert(await page.evaluate(()=>[...document.querySelectorAll('.clickable')].every(el=>el.getBoundingClientRect().right<=innerWidth+1)))
+ await page.reload()
+ await page.waitForFunction(()=>player.g.pours===1 && player.g.sound)
+ console.log('Bell waveform, mobile controls and saved instrument state passed')
  console.log('Mobile width',await page.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]))
  const run=await browser.newPage()
  run.on('pageerror',e=>errors.push(e.message))

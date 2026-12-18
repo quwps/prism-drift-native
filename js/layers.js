@@ -123,14 +123,14 @@ function pour(n){
   onClick(){
    const g=player.g
    g.load+=n
-   if(g.load===recipe()){g.pours++;g.load=0;reward()}
+   if(g.load===recipe()){g.pours++;g.unbroken++;g.load=0;reward()}
    else if(g.load>recipe()){g.load=0;chime(0)}
    else chime(n)
   }}
 }
 addLayer('g',{
  name:'Instruments',symbol:'I',position:1,row:1,color:'#f9a1c3',branches:[['q','#6fcfc4',7]],
- type:'none',resource:'chords',startData:()=>({...unlockedData(),sound:false,phase:0,hits:0,pours:0,load:0,surge:0,streak:0,baseline:0}),
+ type:'none',resource:'chords',startData:()=>({...unlockedData(),sound:false,phase:0,hits:0,unbroken:0,pours:0,load:0,surge:0,streak:0,baseline:0}),
  doReset(){},layerShown:()=>hasMilestone('f',0)||found()>=8,
  update(dt){
   player.g.phase=(player.g.phase+dt*1.5)%7
@@ -141,7 +141,7 @@ addLayer('g',{
    canClick:()=>!inChallenge('g',12),
    onClick(){
     const g=player.g
-    if(dial()===pitch()){g.hits++;g.streak++;reward()}
+    if(dial()===pitch()){g.hits++;g.unbroken=0;g.streak++;reward()}
     else {g.streak=0;chime(3)}
    }},
   12:{title:'Bell',display:()=>player.g.sound?'Audio on':'Audio off',canClick:()=>true,
@@ -170,7 +170,7 @@ stones.forEach((name,i)=>{
   unlocked:()=>found()>i
  }
 })
-for(const [id,name,test,img] of [[331,'Perfect pitch',()=>player.g.streak>=5,96],[332,'Low tide',()=>player.g.pours>=6&&player.g.hits===0,97]]){
+for(const [id,name,test,img] of [[331,'Perfect pitch',()=>player.g.streak>=5,96],[332,'Low tide',()=>player.g.unbroken>=6,97]]){
  cabinet[id]={name,image:crystal(img),done:test,unlocked:()=>hasAchievement('a',id)}
 }
 const logs=[
