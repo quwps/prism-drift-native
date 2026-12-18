@@ -20,6 +20,7 @@ const fs=require('node:fs')
  for(let i=0;i<4;i++){
   await page.click('#clickable-tree-tab-'+(11+i))
   assert(await page.evaluate(i=>player.tab==='journal'&&player.subtabs.journal.mainTabs===fieldTabs[i],i))
+  await page.waitForFunction(()=>[...document.images].every(img=>!img.classList.contains('emblem')||img.naturalWidth>0))
   await snap('home'+i)
  }
  await page.keyboard.press('a')
@@ -166,8 +167,31 @@ const fs=require('node:fs')
  await run.click('.haven.reset')
  await run.waitForFunction(()=>tmp.gameEnded)
  await run.screenshot({path:'captures/end.png'})
- const images=await run.evaluate(async()=>Promise.all(Array.from({length:672},async(_,i)=>{let img=new Image();img.src=crystal(i);await img.decode();return img.naturalWidth>0})))
- assert(images.every(Boolean))
+ // Load a gallery-sized batch at a time. Report exactly which asset failed.
+ const decoded=await run.evaluate(async()=>{
+  const retries=[]
+  let count=0
+  for(let i=0;i<672;i+=8){
+   await Promise.all(Array.from({length:8},async(_,j)=>{
+    const path=crystal(i+j)
+    for(let attempt=0;attempt<3;attempt++){
+     const image=new Image()
+     image.src=path+(attempt?'?retry='+attempt:'')
+     try{
+      await image.decode()
+      if(image.naturalWidth!==80||image.naturalHeight!==80)throw Error(path)
+      count++;return
+     }catch{
+      if(attempt===2)throw Error('Cannot decode '+path)
+      retries.push(path)
+     }
+    }
+   }))
+  }
+  return {count,retries}
+ })
+ assert.equal(decoded.count,672)
+ console.log('Image retries',decoded.retries)
  assert.deepEqual(errors,[])
  console.log('All 672 crystal illustrations decoded. No uncaught errors.')
  }finally{await browser.close()}
