@@ -8,7 +8,7 @@ The station under the reef is ringing. Collect 96 minerals and raise 12 lifetime
 
 Seven voyages × 96 crystals × 45 minutes on average gives **504 hours of growth**. Individual cycles range from 30 to 60 minutes. An eight-crystal seam takes six hours. The next crystal starts automatically. Offline time counts up to 72 hours per absence, and each completed voyage waits for the player to sail. Puzzles, purchases and delays at gates add to the elapsed time. The game does not demand 504 hours of continuous input.
 
-The four illustrated controls on the tree open the field journal. Achievements shows the next license, Secret achievements conceals undiscovered conditions, and Challenges and Puzzles link to the original TMT layers. Try the Lap wheel for grit during the first cycle. Mineral clocks survive facet and star resets. Higher dust income cannot skip a crystal.
+The four illustrated controls on the tree open the field journal. Press A, S, C or P for direct access. Browse eight specimens per page and select Current to return to the active seam. Achievements shows the next license, Secret achievements conceals undiscovered conditions, and Challenges and Puzzles link to the original TMT layers. Try the Lap wheel for grit during the first cycle. Mineral clocks survive facet and star resets. Higher dust income cannot skip a crystal.
 
 
 ## First dive
@@ -52,3 +52,10 @@ Commit 23a9b02 has the same file tree as Acamaeda 4d8a86c. This edition was writ
 The original loader reads js/mod.js, js/layers.js, js/horizon.js, js/passage.js and js/tree.js. Native components handle navigation, tabs, upgrades, buyables, challenges, achievements and milestones. The framework provides its own Vue dependency. No build step is required. Serve this directory over HTTP with network access to unpkg.
 
 The Chromium expedition workflow runs tests/browser.cjs against a checkout on push and the public Pages URL on manual dispatch. Tests use isolated browser contexts. The expedition advances TMT time in steps to reach the ending without setting balances. Reload coverage backdates an isolated save to test offline credit.
+
+
+## Timing checks
+
+The original 96-crystal route plus Beacon tasks and the six subsequent voyages took about 508.5 simulated hours in the reference route. This is a pacing estimate. Growth itself accounts for 504 hours. Logging in less frequently, waiting to sail, or choosing other strategies changes elapsed play time.
+
+The end-to-end route checks first-crystal timing, purchase gates, voyage achievements, six voyage challenges and six prestige events. Browser checks also cover reconstructed v1 and v2 saves, a reload during a dive, offline credit, a sampled bell waveform, desktop and phone layouts, and decoding all 672 sprites.

@@ -24,6 +24,11 @@ const D=n=>new Decimal(n)
 const line=fn=>['display-text',fn]
 const unlockedData=()=>({unlocked:true,points:D(0)})
 const lensCount=()=>getBuyableAmount('q',11)
+// An early windfall cannot purchase every drill level at once.
+function drillLimit(){
+ if(earned(96))return 999
+ return 2+Math.floor(found()/4)
+}
 addLayer('q',{
  name:'Quarry',symbol:'Q',row:0,color:'#64e7ce',resource:'grit',type:'none',
  startData:()=>({...unlockedData(),auto:false}),layerShown:true,
@@ -41,9 +46,9 @@ addLayer('q',{
  },
  automate(){if(hasMilestone('f',1)&&player.q.auto&&layers.q.buyables[11].canAfford())buyBuyable('q',11)},
  buyables:{11:{
-  title:'Diamond bit',unlocked:()=>earned(2),cost:x=>D(14).mul(Decimal.pow(2,x)),
-  display(){return 'Dust ×'+lensCount().add(1)+'<br>Next bit · '+format(this.cost())+' grit'},
-  canAfford(){return player.q.points.gte(this.cost())},
+  title:'Diamond bit',purchaseLimit:()=>D(drillLimit()),unlocked:()=>earned(2),cost:x=>D(14).mul(Decimal.pow(2,x)),
+  display(){if(lensCount().gte(drillLimit()))return 'Reach '+Math.min(96,4*(Math.floor(found()/4)+1))+' minerals for the next bit.';return 'Dust ×'+lensCount().add(1)+'<br>Next bit · '+format(this.cost())+' grit'},
+  canAfford(){return lensCount().lt(drillLimit())&&player.q.points.gte(this.cost())},
   buy(){player.q.points=player.q.points.sub(this.cost());addBuyables('q',11,D(1))}
  }},
  upgrades:{

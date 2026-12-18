@@ -1,5 +1,5 @@
 let modInfo = {
- name:"Prism Drift · The Undertide", id:"quwps-undertide-1", author:"quwps",
+ name:"Prism Drift · Seven Soundings", id:"quwps-undertide-1", author:"quwps",
  pointsName:"dust", initialStartPoints:new Decimal(0), offlineLimit:72,
  modFiles:["layers.js","horizon.js","passage.js","tree.js"],
  discordName:"",discordLink:""

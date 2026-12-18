@@ -17,6 +17,10 @@ addNode("blank", {
 
 
 addLayer("tree-tab", {
+    hotkeys:['a','s','c','p'].map((key,i)=>({
+        key,description:key.toUpperCase()+' · '+['Achievements','Secrets','Challenges','Puzzles'][i],
+        onPress(){fieldEntry(i).onClick()}
+    })),
     clickables:Object.fromEntries([0,1,2,3].map(i=>[11+i,{
         title:()=>fieldEntry(i).title,
         canClick:()=>true,

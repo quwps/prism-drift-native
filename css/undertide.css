@@ -106,3 +106,5 @@ body{background-color:#091321;background-image:radial-gradient(#264156 1px,trans
 }
 .lap{height:30px;width:min(310px,80vw);margin:26px auto;position:relative;background:linear-gradient(90deg,#243e55 39.5%,#eeaf4f 39.5% 60.5%,#243e55 60.5%)}
 .lap b{position:absolute;top:-4px;height:38px;width:4px;background:white;box-shadow:0 0 5px #101627}
+[id^="clickable-journal-3"]{min-height:36px;width:min(26vw,100px);margin:4px}
+[id^="clickable-journal-3"] br{display:none}

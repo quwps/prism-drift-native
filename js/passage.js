@@ -79,7 +79,7 @@ function visit(id,sub){
  needCanvasUpdate=true
 }
 function fieldEntry(i){
- return {title:emblem(['awards','secrets','trials','games'][i],fieldTabs[i]),canClick:()=>true,onClick(){visit('journal',fieldTabs[i])}}
+ return {title:emblem(['awards','secrets','trials','games'][i],fieldTabs[i]),canClick:()=>true,onClick(){openAlbum();visit('journal',fieldTabs[i])}}
 }
 const milestonesOfSea=[8,40,80]
 const awardsAt=(n,k)=>10*n+1+k
@@ -95,7 +95,7 @@ const hiddenFinds=[
  ['journal',71,'Clear water','Complete ten valve boards.'],
  ['journal',72,'Below the keel','Reach depth eight without surfacing.'],
  ['journal',73,'Cartographer','Chart twelve routes at the Helm.'],
- ['journal',81,'One more light','Light the Beacon with a chord surge running.'],
+ ['journal',81,'One more light','Sustain a chord surge while the Beacon is lit.'],
  ['journal',82,'Second voice','Win ten post-Beacon games.'],
  ['journal',83,'Unbroken line','Solve all six passage trials.'],
  ['journal',91,'Mirror finish','Polish five stones in a row without a miss.']
@@ -110,16 +110,31 @@ const hiddenFinds=[
 function card(img,head,detail){
  return '<div class="ledger"><img alt="" src="'+img+'"><div><strong>'+head+'</strong><br>'+detail+'</div></div>'
 }
+function openAlbum(){
+ const {sea,count}=player.survey
+ player.journal.album=Math.min(sea,6)
+ player.journal.page=Math.floor(Math.max(0,count-1)/8)
+}
+function galleryPage(step){
+ const j=player.journal
+ const page=j.album*12+j.page+step
+ j.album=Math.floor(page/12);j.page=page%12
+}
+function lastPage(){
+ const {sea,count}=player.survey
+ return Math.min(83,sea*12+Math.floor(Math.max(0,count-1)/8))
+}
 function awardList(){
- const n=player.survey.sea
- let html='<h2>'+found()+' / 96 mineral medals</h2><p>'+nextLicense()+'</p>'
- for(let j=Math.min(n,6);j>0;j--)milestonesOfSea.forEach((goal,k)=>{
-  const key=awardsAt(j,k)
-  html+=card(crystal(piece(j,goal-1)),journalAwards[key].name,(hasAchievement('journal',key)?'Earned':'Find '+goal+' / 96')+' · '+plans[j][k])
+ const {album:n,page}=player.journal
+ const count=n<player.survey.sea?96:player.survey.count
+ let html='<h2>'+tides[n][0]+' · '+count+' / 96</h2><p>Collection '+(n+1)+' · Page '+(page+1)+' of 12</p>'
+ if(n>0)milestonesOfSea.forEach((goal,k)=>{
+  const key=awardsAt(n,k)
+  html+=card(crystal(piece(n,goal-1)),journalAwards[key].name,(hasAchievement('journal',key)?'Earned':'Find '+goal+' / 96')+' · '+plans[n][k])
  })
- for(let i=Math.min(found(),95);i>=0;i--){
-  const unlock=licenses.find(([k])=>k===i+1)
-  html+=card(crystal(i),stones[i],(earned(i+1)?'Earned':'Growing')+' · '+seams[Math.floor(i/8)][0]+(unlock?' · '+unlock[1]:''))
+ for(let i=page*8;i<page*8+8;i++){
+  const unlock=!n&&licenses.find(([k])=>k===i+1)
+  html+=card(crystal(piece(n,i)),(i+1)+' · '+jewelName(n,i),(count>i?'Earned':count===i?'Growing':'Upcoming')+' · '+(duration(n,i)/60)+' min'+(unlock?' · '+unlock[1]:''))
  }
  return html
 }
@@ -139,11 +154,15 @@ const trialLinks=[
  ['g',null,'Instrument trials','3 facets or 8 finds'],['d','Trials','Crossings','96 finds + 12 stars'],
  ...activities.slice(6).map(([l,,name,goal])=>[l,'Trials',name,goal])
 ]
-const fieldLinks={}
+const fieldLinks={
+ 31:{title:'Previous',canClick:()=>player.journal.album+player.journal.page>0,onClick(){galleryPage(-1)}},
+ 32:{title:'Current',canClick:()=>true,onClick:openAlbum},
+ 33:{title:'Next',canClick:()=>player.journal.album*12+player.journal.page<lastPage(),onClick(){galleryPage(1)}}
+}
 function links(rows,base,img){
  return rows.map(([id,sub,name,goal],i)=>{
   const key=base+i
-  fieldLinks[key]={title:emblem(img,name),display:()=>tmp[id].layerShown?'Open':goal,
+  fieldLinks[key]={title:emblem(img==='games'?id:'trial-'+id,name),display:()=>tmp[id].layerShown?'Open':goal,
    canClick:()=>!!tmp[id].layerShown,onClick(){visit(id,sub)}}
   return ['clickable',key]
  })
@@ -155,10 +174,10 @@ function linkGrid(rows,base,img){
 }
 addLayer('journal',{
  name:'Field journal',row:'records',type:'none',layerShown:false,color:'#a4e8d8',
- startData:()=>({unlocked:true,points:new Decimal(0)}),achievementPopups:false,
+ startData:()=>({unlocked:true,points:new Decimal(0),album:0,page:0}),achievementPopups:false,
  achievements:journalAwards,clickables:fieldLinks,
  tabFormat:{
-  Achievements:{content:[fieldLine(awardList)]},
+  Achievements:{content:[fieldLine(()=>nextLicense()),['row',[['clickable',31],['clickable',32],['clickable',33]]],fieldLine(awardList)]},
   'Secret achievements':{content:[fieldLine(secretList)]},
   Challenges:{content:[fieldLine(()=>'<h2>'+[...trialLinks].reduce((n,[l])=>n+Object.values(player[l].challenges).filter(x=>x>0).length,0)+' / 12 trials complete</h2>'),...linkGrid(trialLinks,11,'trials')]},
   Puzzles:{content:[fieldLine(()=>'Choose an activity. Locked cards show the next requirement.'),...linkGrid(activities,21,'games')]}
@@ -311,7 +330,7 @@ for(const [idx,id] of passageIds.entries()){
   startData:()=>({unlocked:true,points:new Decimal(0),ink:new Decimal(0),wins:0,start:0,step:0,word:'ELSA',boat:0,message:''}),
   update(dt){if(activePassage(id))player[id].ink=player[id].ink.add(dt/3600*income(id))},
   canReset:()=>shipReady(id),
-  prestigeButtonText:()=>shipReady(id)?'Sail · +1 '+resource:'Passage sealed',
+  prestigeButtonText:()=>shipReady(id)?'Sail · +1 '+resource.slice(0,-1):'Passage sealed',
   onPrestige(){
    player[id].ink=new Decimal(0)
    newSea();chime(24)
