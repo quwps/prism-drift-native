@@ -150,7 +150,7 @@ function chime(n){
  resonator.resume()
  const tone=resonator.createOscillator(),volume=resonator.createGain(),now=resonator.currentTime
  tone.frequency.value=220*Math.pow(2,n/12)
- volume.gain.setValueAtTime(.09,now)
+ volume.gain.setValueAtTime(.045*player.g.volume,now)
  volume.gain.exponentialRampToValueAtTime(.0001,now+.65)
  tone.connect(volume).connect(resonator.destination)
  tone.start();tone.stop(now+.7)
@@ -177,7 +177,7 @@ function pour(n){
 }
 addLayer('g',{
  name:'Instruments',symbol:'I',position:1,row:1,color:'#f9a1c3',branches:[['q','#6fcfc4',7]],
- type:'none',resource:'chords',startData:()=>({...unlockedData(),sound:false,phase:0,hits:0,unbroken:0,pours:0,load:0,surge:0,streak:0,baseline:0}),
+ type:'none',resource:'chords',startData:()=>({...unlockedData(),sound:false,volume:2,phase:0,hits:0,unbroken:0,pours:0,load:0,surge:0,streak:0,baseline:0}),
  doReset(){},layerShown:()=>hasMilestone('f',0)||found()>=8,
  update(dt){
   player.g.phase=(player.g.phase+dt*1.5)%7
@@ -193,6 +193,7 @@ addLayer('g',{
    }},
   12:{title:'Bell',display:()=>player.g.sound?'Audio on':'Audio off',canClick:()=>true,
    onClick(){player.g.sound=!player.g.sound;chime(12)}},
+  23:{title:'Volume',display:()=>['','Low','Medium','High'][player.g.volume],canClick:()=>true,onClick(){player.g.volume=player.g.volume%3+1;chime(5)}},
   21:pour(2),22:pour(5)
  },
  challenges:{

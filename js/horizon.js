@@ -26,7 +26,7 @@ const flowText=id=>seaText(()=>format(seaRate(id))+' '+layers[id].resource+'/s')
 const shipside=id=>['main-display',flowText(id),'blank','upgrades','buyables']
 const returnPower=()=>1+atSea()*.35
 function seaRate(id){
- const x=pump(id).mul(returnPower()).mul(id==='c'&&atSea()>=7?3:1)
+ const x=pump(id).mul(tideRoute(true)).mul(returnPower()).mul(id==='c'&&atSea()>=7?3:1)
  switch(id){
   case 'b':return x.mul(found()/24).mul(hasUpgrade('b',12)?3:1).mul(hasUpgrade('d',11)?3:1)
    .mul(hasUpgrade('b',21)?stock('g'):1).mul(atDepth(11)?0:1)

@@ -139,7 +139,7 @@ function lastPage(){
 function awardList(){
  const {album:n,page}=player.journal
  const count=n<player.survey.sea?96:player.survey.count
- let html='<h2>'+tides[n][0]+' · '+count+' / 96</h2><p>Collection '+(n+1)+' · Page '+(page+1)+' of 12</p>'
+ let html=(found()>=24?'<p>Tide Engine · '+player.e.achievements.length+' / 3 records in E → Crew</p>':'')+'<h2>'+tides[n][0]+' · '+count+' / 96</h2><p>Collection '+(n+1)+' · Page '+(page+1)+' of 12</p>'
  if(n>0)milestonesOfSea.forEach((goal,k)=>{
   const key=awardsAt(n,k)
   html+=card(crystal(piece(n,goal-1)),journalAwards[key].name,(hasAchievement('journal',key)?'Earned':'Find '+goal+' / 96')+' · '+plans[n][k])
@@ -229,7 +229,7 @@ function income(id){
  const p=player[id]
  const stockBonus=1+Math.min(1,player[{wake:'b',choir:'h',haven:'c'}[id]].points.add(1).log10().toNumber()/10)
  const upgrades=p.upgrades.length
- return (1+upgrades*.3)*(1+Math.min(p.wins,12)*.05)*stockBonus*(hasChallenge(id,11)?1.25:1)
+ return (hasUpgrade("e",21)?1+player.e.plates.min(30).toNumber()/100:1)*(1+upgrades*.3)*(1+Math.min(p.wins,12)*.05)*stockBonus*(hasChallenge(id,11)?1.25:1)
 }
 function resetBoard(id,message=''){
  const p=player[id]

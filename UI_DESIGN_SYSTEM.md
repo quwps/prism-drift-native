@@ -1,0 +1,2 @@
+# Prism interface
+Keep the dark navy sea, pixel specimens and native monospace. Use a narrower desktop rail with an outlined current node, centered rate header and outlined selected tabs. Mint marks ownership, layer colors mark actions, muted slate marks unavailable controls. Amber indicates a milestone or reset. Use compact corners, restrained borders and immediate press feedback. On phones retain the native single pane and wrap controls. These adaptations are design choices.
