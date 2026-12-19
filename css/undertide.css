@@ -253,3 +253,38 @@ body,#app{background:var(--sea);color:var(--paper)}
  #app .tab .upgRow:has(.tabButton){padding-top:18px}
  #app .upgRow:has([id^="clickable-x-"])>div{margin:0}
 }
+
+/* Dry dock and navigation chart */
+#m:after{content:'Loom'}
+#z:after{content:'Cable'}
+#app #treeTab #clickable-tree-tab-21{
+ width:min(315px,86vw);height:auto;min-height:58px;padding:9px 15px;margin:12px auto 18px;
+ background:#102c39!important;border:1px solid #477889;color:#aee9eb!important;font-size:12px}
+#app #treeTab #clickable-tree-tab-21 h2{display:block;color:#fff0ca;margin-bottom:5px;font-size:14px}
+#app .meters{line-height:1.6;color:#bcd5eb;margin:6px auto 12px;font-size:14px}
+#app .meters b{font-size:21px;color:#8ef0df}
+#app #clickable-q-11,#app #clickable-q-12,#app #clickable-q-41{
+ width:min(235px,80vw);height:auto;min-height:88px;margin:9px auto;padding:10px;line-height:1.5}
+#app #clickable-q-11 h2,#app #clickable-q-12 h2,#app #clickable-q-41 h2{display:block;font-size:16px}
+#app #clickable-q-11 br,#app #clickable-q-12 br{display:block}
+#app #clickable-q-11>span:first-child br,#app #clickable-q-12>span:first-child br{display:none}
+#app #clickable-q-12{background:#ffcb91!important}
+#app #clickable-q-31,#app #clickable-q-41{min-height:40px}
+#app .story{width:min(475px,85vw);margin:20px auto 36px;background:#102035;border-radius:9px!important;overflow:hidden}
+#app .story-title{width:100%;padding:10px 14px;text-align:left;font-size:14px;background:#20354a!important;color:#fff2d6;border:none;cursor:pointer}
+#app .story-toggle{float:right;color:var(--aqua)}
+#app .story-text{padding:14px 18px;color:#d8eaff;background:#0e1b2b;line-height:1.65;font-size:14px;text-align:left}
+#app [id^="buyable-m-"],#app #buyable-z-11{width:min(245px,80vw);height:auto;min-height:105px;margin:14px auto 0}
+#app :is([id^="clickable-m-"],[id^="clickable-z-"],[id$="-62"],#clickable-b-31,#clickable-r-31,#clickable-c-31,#clickable-h-31){height:auto;min-height:42px;width:150px;margin:5px auto;font-size:12px}
+#app :is([id^="clickable-m-"],[id^="clickable-z-"],[id$="-62"]) h2{font-size:14px}
+#app .tile{margin:3px;border-radius:8px;border:1px solid #527a97}
+@media(min-width:721px){
+ #treeTab .treeNode:not(.hidden){width:68px;height:68px}
+ #treeTab .treeThing{margin:0 6px}
+}
+@media(max-width:720px){
+ #app #clickable-q-11,#app #clickable-q-12{width:39vw;min-height:118px;padding:6px}
+ #app #clickable-q-11 h2,#app #clickable-q-12 h2{font-size:14px}
+ #treeTab .treeThing{margin:0 3px}
+ #treeTab .treeNode:not(.hidden){width:min(19vw,72px);height:min(19vw,72px)}
+}

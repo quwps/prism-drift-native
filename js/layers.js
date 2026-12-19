@@ -29,40 +29,11 @@ function drillLimit(){
  if(earned(96))return 999
  return 2+Math.floor(found()/2)
 }
-function quarryHint(){
- if(!hasUpgrade('q',11))return 'Buy Wash pan for 8 grit to open three new tools.'
- if(!hasUpgrade('q',22))return 'Chisel + Sluice unlock the Mill. Cuts keep upgrades and growth.'
- if(!hasUpgrade('f',11))return 'Spend your first facet on Refraction in F.'
- if(!hasUpgrade('f',12))return 'Buy Rain wheel for 6 facets in F to automate facet production.'
- return nextLicense()
-}
-function strikeKey(i){
- const names=['Left','Center','Right']
- return {title:names[i],display:()=>player.q.vein===i?'◆ Strike':'◇',
-  style:()=>player.q.vein===i?{background:'#ffd87b',color:'#162336'}:{background:'#20364d',color:'#bbd2e3'},
-  canClick:()=>player.survey.count<96,
-  onClick(){
-   const q=player.q
-   if(q.vein!==i){q.combo=0;q.feedback='Miss · follow the gold diamond';return}
-   q.combo++;q.strikes++
-   if(orbitOpen()){
-    const x=X()
-    x.points=x.points.add(orbitRate().mul((1+Math.min(9,q.combo)/3)*(x.action?2:1))).min(capLight())
-   }
-   q.vein=(i+1+Math.floor(Math.random()*2))%3
-   const strength=Math.min(5,q.combo)
-   const dust=D(2+strength)
-   player.points=player.points.add(dust);q.points=q.points.add(dust);q.total=q.total.add(dust)
-   const amount=activeWork((X().action>=2?1.25:1)*(.12+.036*strength)*(hasUpgrade('q',21)?1.2:1))
-   q.feedback='+'+dust+' dust and grit · +'+amount+' growth'
-   chime(4+strength)
-  }}
-}
 addLayer('q',{
  name:'Quarry',symbol:'Q',row:0,color:'#64e7ce',resource:'grit',type:'none',
- startData:()=>({...unlockedData(),auto:false,vein:0,combo:0,strikes:0,feedback:'Match the bright seam to mine dust and grow the crystal.'}),layerShown:true,
+ startData:()=>({...unlockedData(),auto:false}),layerShown:true,
  // Keep the geological record through every prestige.
- doReset(){layerDataReset('q',['total','milestones','auto','upgrades','strikes'])},
+ doReset(){layerDataReset('q',['total','milestones','auto','upgrades'])},
  update(dt){
   const boosted=Math.min(dt,player.g.surge)
   const base=player.g.surge>0?tmp.pointGen.div(surgeFactor):tmp.pointGen
@@ -73,44 +44,46 @@ addLayer('q',{
   player.points=player.points.sub(excess).max(0)
   const mined=tmp.pointGen.mul(dt).sub(excess)
   player.q.total=player.q.total.add(mined)
-  player.q.points=player.q.points.add(mined)
+  player.q.points=player.q.points.add(mined.mul(gritFactor()))
  },
  automate(){if(hasMilestone('f',1)&&player.q.auto&&layers.q.buyables[11].canAfford())buyBuyable('q',11)},
  buyables:{11:{
-  title:'Diamond bit',purchaseLimit:()=>D(drillLimit()),unlocked:()=>hasUpgrade('q',11),cost:x=>D(14).mul(Decimal.pow(2,x)),
+  title:'Diamond bit',purchaseLimit:()=>D(drillLimit()),unlocked:()=>hasUpgrade('q',22)&&toolReady(),cost:x=>D(14).mul(Decimal.pow(2,x)).div(shopFactor('m',21,.002)).ceil(),
   display(){if(lensCount().gte(drillLimit()))return 'Reach '+Math.min(96,2*(Math.floor(found()/2)+1))+' minerals for the next bit.';return 'Dust ×'+format(bitBoost())+'<br>Next bit · '+format(this.cost())+' grit'},
   canAfford(){return lensCount().lt(drillLimit())&&player.q.points.gte(this.cost())},
+  buyMax(){while(this.canAfford())this.buy()},
   buy(){player.q.points=player.q.points.sub(this.cost());addBuyables('q',11,D(1))}
  }},
  upgrades:{
-  11:{title:'Wash pan',description:'Dust ×1.2. Unlock bits, Sluice and Chisel.',cost:D(8)},
-  12:{title:'Sluice',unlocked:()=>hasUpgrade('q',11),description:'Dust ×1.2. Combine with Chisel for a Mill.',cost:D(55)},
-  21:{title:'Chisel',unlocked:()=>hasUpgrade('q',11),description:'+20% strike growth. Unlock the Mill with Sluice.',cost:D(18)},
-  22:{title:'Mill',unlocked:()=>hasUpgrade('q',12)&&hasUpgrade('q',21),description:'+15% idle crystal growth.',cost:D(150)},
-  31:{title:'Polishing paste',unlocked:()=>earned(1)&&hasUpgrade('q',22),description:'Lap wheel adds 1.2% growth on a hit.',cost:D(450)}
+  11:{title:'Wash pan',unlocked:()=>works().temper>=3||hasUpgrade('q',11),description:'Dust ×1.2. Opens Chisel.',cost:D(12)},
+  21:{title:'Chisel',unlocked:()=>hasUpgrade('q',11),description:'Grit +8%. Opens Sluice.',cost:D(36)},
+  12:{title:'Sluice',unlocked:()=>hasUpgrade('q',21),description:'Dust ×1.2. Opens Mill.',cost:D(108)},
+  22:{title:'Mill',unlocked:()=>hasUpgrade('q',12),description:'+15% idle crystal growth.',cost:D(324)},
+  31:{title:'Polishing paste',unlocked:()=>hasPort('a')&&earned(1)&&hasUpgrade('q',22),description:'Lap wheel adds 1.2% growth on a hit.',cost:D(972)}
  },
  clickables:{
-  11:strikeKey(0),12: strikeKey(1),13: strikeKey(2),
-  21:{title:'Cut facets',display:()=>player.points.lt(60)?Math.floor(player.points.toNumber())+' / 60 dust':'Gain '+formatWhole(tmp.f.resetGain)+' · clears dust, grit and bits',
+  11:{title:()=>tuneDust.title,display:()=>tuneDust.display(),canClick:()=>tuneDust.canClick(),onClick:()=>tuneDust.onClick()},
+  12:{title:'Rebuild quarry',unlocked:()=>dryDock.unlocked(),display:()=>dryDock.display(),canClick:()=>dryDock.canClick(),onClick:()=>rebuild()},
+  31:{title:'Buy max bits',unlocked:()=>toolReady()&&hasUpgrade('q',22),canClick:()=>layers.q.buyables[11].canAfford(),onClick:()=>buyMaxBuyable('q',11)},
+  41:{title:()=>heading(),unlocked:()=>!nextTool()&&!!nextPort(),display:()=>chartButton.display(),canClick:()=>true,onClick:()=>chartButton.onClick()},
+  21:{title:'Cut facets',unlocked:()=>hasPort('f'),display:()=>player.points.lt(60)?Math.floor(player.points.toNumber())+' / 60 dust':'Gain '+formatWhole(tmp.f.resetGain)+' · clears dust, grit and bits',
    canClick:()=>player.points.gte(60),onClick(){updateTemp();doReset('f');visit('f')}},
-  22:{title:'Lap wheel',display:()=>hasUpgrade('q',31)?'+1.2% on hit':'+1% on hit',canClick:()=>true,onClick(){visit('wheel')}}
+  22:{title:'Lap wheel',unlocked:()=>hasPort('a'),display:()=>hasUpgrade('q',31)?'+1.2% on hit':'+1% on hit',canClick:()=>true,onClick(){visit('wheel')}}
  },
  milestones:Object.fromEntries(seams.map(([name],i)=>[i,{
   requirementDescription:name+' · '+8*(i+1)+' finds',
   effectDescription:()=>shoreLog[i],
   done:()=>found()>=8*(i+1)
  }])),
+ bars:{task:{direction:RIGHT,width:260,height:20,unlocked:()=>!!nextTool(),progress:()=>nextTool()?.[1]??1,display:()=>nextTool()?.[0]||'',fillStyle:{background:'#236954'}}},
  tabFormat:{
   Dig:{content:[
-   line(()=>surveyPanel()),
-   line(()=>player.q.feedback+' · Chain '+player.q.combo),
-   ['clickables',[1]],
-   line(()=>formatWhole(player.q.points)+' grit · '+formatWhole(player.points)+' dust · '+formatWhole(player.f.points)+' facets'),
-   ['clickables',[2]],line(()=>quarryHint()),
-   line(()=>orbitOpen()?'<div class="orbitLink">X · Orrery · '+format(X().points)+' light · '+routeNames[X().stage]+'</div>':'Wash pan opens the Orrery and your journal.'),
-   'upgrades','buyables',line(()=>'+0.5% base production per mineral. Earn 12 stars and collect all 96 to open Charts.')
+   line(()=>'<div class="meters"><b>'+format(player.points)+' dust</b> · '+format(tmp.pointGen)+'/s<br>'+format(player.q.points)+' grit · '+format(tmp.pointGen.mul(gritFactor()))+'/s<br>Dust multiplier ×'+format(tmp.pointGen.mul(2),3)+'</div>'),
+   ['bar','task'],['clickables',[1]],['clickable',41],['clickables',[2]],
+   ['row',[['upgrade',11],['upgrade',21]]],['row',[['upgrade',12],['upgrade',22]]],['upgrade',31],
+   ['buyable',11],['clickable',31],line(()=>surveyPanel())
   ]},
-  Seams:{content:['milestones']}
+  Seams:{unlocked:()=>found()>=8,content:['milestones']}
  }
 })
 addLayer('f',{

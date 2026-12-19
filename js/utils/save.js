@@ -53,7 +53,7 @@ function getStartPlayer() {
 			if (playerdata.infoboxes[layer] == undefined)
 				playerdata.infoboxes[layer] = {};
 			for (item in layers[layer].infoboxes)
-				playerdata.infoboxes[layer][item] = false;
+				playerdata.infoboxes[layer][item] = item === "keeper";
 		}
 
 	}

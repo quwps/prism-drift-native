@@ -230,7 +230,7 @@ function income(id){
  const p=player[id]
  const stockBonus=1+Math.min(1,player[{wake:'b',choir:'h',haven:'c'}[id]].points.add(1).log10().toNumber()/10)
  const upgrades=p.upgrades.length
- return (X().action>=8?1.1:1)*(X().card===2?1.2:1)*(hasUpgrade("e",21)?1+player.e.plates.min(30).toNumber()/100:1)*(1+upgrades*.15)*(1+Math.min(p.wins,12)*.05)*stockBonus*(hasChallenge(id,11)?1.25:1)
+ return shopFactor(id,11,.001)*(X().action>=8?1.1:1)*(X().card===2?1.2:1)*(hasUpgrade("e",21)?1+player.e.plates.min(30).toNumber()/100:1)*(1+upgrades*.15)*(1+Math.min(p.wins,12)*.05)*stockBonus*(hasChallenge(id,11)?1.25:1)
 }
 function resetBoard(id,message=''){
  const p=player[id]

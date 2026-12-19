@@ -18,7 +18,7 @@ function orreryData(){
   note:'Wind each ring. At its limit, fold it into a stronger orbit.'}
 }
 function stageAt(n){return X().stage>=n}
-function orbitOpen(){return hasUpgrade('q',11)||found()>0||X().stage>0}
+function orbitOpen(){return hasPort('x')}
 function orbitPower(){
  const x=X()
  return 1+x.stage*.025+x.knots.min(10).toNumber()*.03+x.action*.025
@@ -31,7 +31,7 @@ function playPulse(i){
  const before=x.points
  x.points=x.points.add(orbitRate().mul(seconds)).min(capLight())
  x.note='Chain '+x.chain+' · +'+format(x.points.sub(before))+' light'
- if(x.chain%5===0)activeWork(.2)
+ if(x.chain%5===0)activeWork(x.action>=2?.25:.2)
  chime([0,4,7][i])
 }
 function orbitRate(){
@@ -57,7 +57,7 @@ function wind(i){
 }
 function orbitTick(dt){
  const x=X()
- x.dock=Math.max(x.dock,found()?4:player.f.total.gte(3)?3:player.f.total.gte(1)?2:orbitOpen()?1:0)
+ x.dock=Math.max(x.dock,hasPort('a')?4:hasPort('g')?3:player.f.total.gte(1)?2:works().keels?1:0)
  if(!orbitOpen())return
  x.crew.forEach(c=>c.age+=dt)
  x.charge=Math.min(15,x.charge+dt*x.generators/240)
@@ -177,7 +177,7 @@ function tune(i){
 // Outer stations have distinct interactions. Advancing spends the run, never the collection.
 const stations=[
  ['Trials','Clear both instrument trials and stamp a plate.',()=>hasChallenge('g',11)&&hasChallenge('g',12)&&player.e.plates.gt(0),'Double pulse light'],
- ['Attacks','Break three hulls. Match the glowing shield with a ring.',()=>X().attack>=3,'+25% quarry strike growth'],
+ ['Attacks','Break three hulls. Match the glowing shield with a ring.',()=>X().attack>=3,'+25% pulse growth'],
  ['Minerals','Collect 60 crystals and extract 6 ore.',()=>found()>=60&&X().ore>=6,'Keep the ore vein'],
  ['Refinement','Smelt three ingots using ore and Foundry glass.',()=>X().alloy>=3,'Unlock alloy tuning'],
  ['Elements','Tune the alloy to 7 using heat and cooling.',()=>X().element===7,'Unlock the deck'],
@@ -269,7 +269,7 @@ function routeHint(){
  const x=X()
  if(x.test)return 'Return to Trials at the target to claim. Ring buying stays available except in Silent gears.'
  if(x.slow)return 'Bank 3,000+ light in Tide for dew. Larger runs yield more.'
- if(!x.stage)return 'Spend light on a ring. Fill it to ascend. Every correct Quarry strike adds light.'
+ if(!x.stage)return 'Spend light on a ring. Fill it to ascend. Follow the lit pulse for light.'
  if(x.stage===1)return 'Recast at 1,200 light. Appoint at 3 prisms. Earn two ranks, then cross Horizon.'
  if(!x.breach)return 'Trials → solve the cipher and clear Blind arc and Silent gears. Break the cap at 100,000.'
  if(!x.unbound)return x.deep<2?'Fit both lenses, a dynamo and a star in Horizon. Deep time twice.':'Clear Crushed sky and unbind time in Horizon.'

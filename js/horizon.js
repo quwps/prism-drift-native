@@ -26,7 +26,7 @@ const flowText=id=>seaText(()=>format(seaRate(id))+' '+layers[id].resource+'/s')
 const shipside=id=>['main-display',flowText(id),'blank','upgrades','buyables']
 const returnPower=()=>1+atSea()*.12
 function seaRate(id){
- const x=pump(id).mul(tideRoute(true)).mul(returnPower()).mul(id==='c'&&atSea()>=7?1.2:1)
+ const x=pump(id).mul(shopFactor(id,12,.002)).mul(shopFactor("z",11,.02)).mul(tideRoute(true)).mul(returnPower()).mul(id==='c'&&atSea()>=7?1.2:1)
  switch(id){
   case 'b':return x.mul(found()/24).mul(hasUpgrade('b',12)?1.2:1).mul(hasUpgrade('d',11)?1.2:1)
    .mul(hasUpgrade('b',21)?stock('g'):1).mul(atDepth(11)?0:1)
@@ -306,7 +306,7 @@ addLayer('t',{
   if(atSea()>=8)return 'All eight lenses installed'
   return 'Install lens '+(atSea()+1)+'<br><br>'+formatWhole(player.c.points)+' / '+formatWhole(getNextAt('t'))+' charts'
  },
- canReset:()=>firstVoyage()&&atSea()<8&&player.c.points.gte(getNextAt('t')),
+ canReset:()=>hasPort('t')&&firstVoyage()&&atSea()<8&&player.c.points.gte(getNextAt('t')),
  onPrestige(){
   player.c.points=seaNumber(0)
   if(atSea()<5)setBuyableAmount('c',11,seaNumber(0))

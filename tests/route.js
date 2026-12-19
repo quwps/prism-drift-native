@@ -5,35 +5,43 @@ function expedition(){
  const purchase=(l,id)=>{updateTemp();buyUpg(l,id);check(hasUpgrade(l,id),l+id)}
  const press=(l,id)=>{updateTemp();clickClickable(l,id);updateTemp()}
  const reset=l=>{updateTemp();check(tmp[l].canReset,'reset '+l);doReset(l);advance(.1)}
- advance(18)
- check(found()===0&&!tmp.q.upgrades[12].unlocked,'initial tools')
- purchase('q',11)
- updateTemp()
- check(tmp.q.upgrades[12].unlocked&&tmp.q.upgrades[21].unlocked&&tmp.q.buyables[11].unlocked,'pan opens choices')
- for(let j=0;j<10;j++)press('q',11+player.q.vein)
- check(player.points.gte(60)&&tmp.f.canReset&&tmp.f.layerShown&&!found(),'cut before quartz')
+ const chart=id=>{check(nextPort()?.[0]===id&&nextPort()[2](),'chart '+id);openPort();updateTemp();check(hasPort(id),'opened '+id)}
+ const confirmBefore=window.confirm
+ try{
+  for(let cycle=0;cycle<3;cycle++){
+   advance(100)
+   check(!tmp.q.upgrades[11].unlocked&&!tmp.f.canReset,'gated opening')
+   for(let j=0;j<3;j++)press('q',11)
+   check(works().temper===3&&!tmp.q.upgrades[12].unlocked,'single ranks')
+   purchase('q',11);advance(900)
+   for(const key of [21,12,22])purchase('q',key)
+   if(cycle===2)break
+   window.confirm=()=>false;press('q',12);check(hasUpgrade('q',22),'cancel rebuild')
+   window.confirm=()=>true;press('q',12)
+   check(works().temper===0&&!hasUpgrade('q',11)&&player.points.eq(0)&&player.q.points.eq(0)&&works().keels===cycle+1,'rebuild')
+  }
+ }finally{window.confirm=confirmBefore}
+ const balance=player.points
+ buyMaxBuyable('m',11);updateTemp()
+ const count=rankOf('m',11)
+ check(count>=5&&player.points.lt(tmp.m.buyables[11].cost)&&balance.sub(player.points).sub(Decimal.pow(1.006,count).sub(1).mul(20/.006)).abs().lt(1e-6),'exact bulk')
+ advance(1800);chart('f')
  const before=player.survey.work
  press('q',21)
- check(player.f.points.eq(1)&&hasUpgrade('q',11)&&player.survey.work===before,'first cut')
+ check(player.f.points.gte(1)&&hasUpgrade('q',21)&&player.survey.work===before&&rankOf('m',11)===count,'cut')
  purchase('f',11)
- advance(95)
- purchase('q',21);purchase('q',12)
- advance(180)
- purchase('q',22)
- advance(20);buyBuyable('q',11)
- check(lensCount().eq(1)&&!found(),'Quartz bit')
- const started=player.timePlayed
- for(let j=0;j<350&&!found();j++)press('q',11+player.q.vein)
- check(found()===1&&player.timePlayed===started,'finish by hand without advancing clock')
- advance(3000)
+ advance(4200);buyBuyable('q',11)
+ check(lensCount().eq(1),'bit')
  reset('f')
  check(lensCount().eq(0)&&hasMilestone('f',1),'facet reset')
+ chart('g');chart('a')
  purchase('f',12)
  for(let j=0;j<200&&found()<24;j++){
   advance(3600)
   if(earned(3)&&player.f.points.gte(12)&&!hasUpgrade('f',21))purchase('f',21)
  }
  check(found()>=24&&hasUpgrade('f',21),'trials')
+ chart('x');chart('o')
  startChallenge('g',12)
  for(const n of [10,11,12,13,14,15]){
   if(n%2)press('g',22)
@@ -54,11 +62,20 @@ function expedition(){
  reset('f')
  reset('o')
  check(hasMilestone('o',1)&&player.f.points.eq(0),'star reset')
+ chart('z')
+ clickGrid('z',101);clickGrid('z',202)
+ check(player.z.boards===1&&player.z.points.eq(1),'switchboard')
+ updateTemp();buyBuyable('z',11);check(rankOf('z',11)===1,'coil')
+ chart('b');advance(3000);buyBuyable('b',11)
+ chart('e');advance(1200);buyBuyable('e',11)
+ while(found()<36)advance(10800)
+ chart('h');advance(6000);purchase('h',11)
  const beforeMirror=getPointGen();purchase('o',11);check(getPointGen().div(beforeMirror).sub(1.2).abs().lt(1e-9),'Sun mirror multiplier');purchase('o',12)
  advance(10);check(hasUpgrade("q",12),"star keeps tools")
  for(let j=0;j<500&&found()<96;j++)advance(10800)
  if(player.o.total.lt(12)||player.o.points.lt(10))reset("o")
  check(firstVoyage()&&player.a.achievements.length===98&&player.q.milestones.length===12,'finish')
+ chart('r');chart('c')
  for(let id of [11,12,21,22,31,32]){
   press('a',id);check(player.a.reel>=0,'log');press('a',41);check(player.a.frame===1,'frame');press('a',42)
  }
@@ -105,10 +122,11 @@ function beyond(ignite=true){
  for(const id of ['b','r','h','c']){
   for(const key of [11,12,21,...(id==='r'?[22]:[])]){
    for(let n=0;n<30&&player[id].points.lt(tmp[id].upgrades[key].cost);n++)tick(3000)
-   buy(id,key)
+   if(!hasUpgrade(id,key))buy(id,key)
   }
-  tick(6000);buyBuyable(id,11);assert(getBuyableAmount(id,11).eq(1),'machine '+id)
+  tick(6000);if(!rankOf(id,11))buyBuyable(id,11);assert(getBuyableAmount(id,11).eq(1),'machine '+id)
  }
+ if(!hasPort('d'))openPort()
  for(let i=0;i<8;i++){
   const trial=[11,12,21,0,22][i]
   if(trial){
@@ -122,6 +140,7 @@ function beyond(ignite=true){
    startChallenge('d',trial);tick(.1)
    assert(hasChallenge('d',trial),'finish '+trial);buy('d',trial)
   }
+  if(!hasPort('t'))openPort()
   for(let j=0;j<40&&!tmp.t.canReset;j++)tick(Math.min(72000,Math.max(300,tmp.t.nextAt.sub(player.c.points).div(seaRate('c').max(.01)).ceil().toNumber()+1)))
   assert(tmp.t.canReset,'lens '+(i+1))
   doReset('t');tick(.1)
