@@ -1,0 +1,6 @@
+# v5 verification
+Changed js/engine.js, mod.js, horizon.js, passage.js and layers.js for pressure, routing, signal, records and bell volume. js/technical/systemComponents.js only adds current selection attributes. css/undertide.css handles presentation. Save, loop, renderer registration and prestige implementations remain native.
+ 
+The no-engine simulation finished in 503.77 game hours. A separate local route built the engine before ignition, stamped 11 plates, automated fitting including Mail chute and finished in 491.85 simulated hours. These are examples with accelerated gameLoop calls, not human completion estimates.
+ 
+Chrome run 50505840657 passed opening, v1–3 recovery, offline production, engine purchases, cancellation and stamping, both automation switches, waveform, phone controls, challenges, seven voyages and 672 image decodes. The first test assumed a fixed time to Brine and was corrected to check actual finds. Inspection showed low contrast during a purchase state change. Follow-up coverage adds v4 recovery and phone engine bounds. See the latest Chromium expedition logs for deployment checks. Browser coverage targets Chrome at 1280 and 390 pixels. Other browsers and physical touch devices remain unverified.

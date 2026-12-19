@@ -2,7 +2,7 @@
 
 [Play](https://quwps.github.io/prism-drift-native/) · [Upstream TMT](https://github.com/Acamaeda/The-Modding-Tree/tree/4d8a86c)
 
-The station under the reef is ringing. Collect 96 minerals and raise 12 lifetime stars to surface. Then chart the outer sea, clear four crossings and ignite an eight-lens beacon. Its light reveals six more voyages. Version 4 keeps earlier TMT saves. A partially grown version 3 crystal keeps its completion percentage.
+The station under the reef is ringing. Collect 96 minerals and raise 12 lifetime stars to surface. Then chart the outer sea, clear four crossings and ignite an eight-lens beacon. Its light reveals six more voyages. Version 5 keeps earlier TMT saves. A partially grown version 3 crystal keeps its completion percentage.
 
 ## Pacing and the home tree
 
@@ -61,3 +61,7 @@ The Chromium expedition workflow runs tests/browser.cjs against a checkout on pu
 The reference route took about 504 simulated hours to finish all seven voyages with mostly passive growth. This is a balance benchmark. Active play can finish crystals much sooner. Purchase order, puzzle wins and time between visits all change the result.
 
 The regression route completes Quartz through strikes without advancing the clock between hits. Browser checks cover the 59-to-60 dust threshold, upgrade chains, resets, all six post-Beacon prestige events, reconstructed v1–v3 saves, offline credit, bell audio, desktop and mobile layouts, and all 672 crystal sprites.
+
+## Tide Engine · E
+
+After 24 finds, spend 60 brine on an impeller. Buy turbines with pressure. Route stored pressure to dust or sea works. Stamp 5,000 pressure for one permanent plate, or bank 125,000 for five at once. Stamping empties the engine and removes both machine types. Your other stocks and engine upgrades survive. Crew has two optional automation switches. Turn off auto impellers to save brine for projects. After ignition, Mail chute turns your plates into extra signal.

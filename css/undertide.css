@@ -154,17 +154,27 @@ body{background:#080f19;color:var(--ink)}
 #app .survey progress{height:10px;margin:7px auto}
 #app .survey h2{font-size:20px}
 #app .survey p{font-size:13px}
-#app .e.buyable,#app [id^="clickable-e-"]{width:180px;min-height:76px;height:auto;padding:9px}
+#app [id^="clickable-e-"]{width:180px;min-height:76px;height:auto;padding:9px}
 #app #clickable-e-21{width:370px;max-width:88vw}
 #app .e.achievement{border-radius:50%;border:2px solid #83caff}
 #app .e.achievement h3{font-size:13px}
 @media(max-width:720px){
  #app .tabButton{font-size:12px;padding:6px}
  #treeTab [id^="clickable-tree-tab-"]{width:21vw}
- #app .e.buyable,#app [id^="clickable-e-"]{width:39vw;padding:5px}
+ #app [id^="clickable-e-"]{width:39vw;padding:5px}
  #app [id^="clickable-g-"]{width:26vw;padding:3px;font-size:11px}
  #app [id^="clickable-g-"] h2{font-size:13px}
  #app .e.upg{width:39vw}
  #app .survey{width:90vw}
 }
 @media(prefers-reduced-motion:reduce){#app *{transition:none!important;animation:none!important}}
+/* TMT uses IDs on buyables and the upg class on clickable controls. */
+#app [id^="buyable-e-"]{width:min(180px,39vw);height:auto;min-height:108px;padding:8px}
+#app button:is(.buyable,.upg,.reset).can:not([id^="clickable-tree-"],[id^="clickable-journal-"]){color:#08192b}
+#app button:is(.buyable,.upg,.reset).locked{color:#d7e7fa}
+#app button:is(.buyable,.upg,.reset) :is(h2,h3,span):not(.tooltip){color:inherit;transition:none}
+#app [id^="clickable-g-"]{height:auto;min-height:84px}
+@media(max-width:720px){
+ #app [id^="buyable-e-"] h2{font-size:15px}
+ #app [id^="clickable-g-"]{min-height:94px}
+}
