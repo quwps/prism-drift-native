@@ -1,0 +1,2 @@
+# Restricted runs
+Blind arc disables Violet. Silent gears requires Signal and removes generator charge and ring buying. Both raise output to power 0.75. Reach 2,500 and 8,000 light respectively. Crushed sky opens after two Deep times and demands 20,000 at power 0.55. Claim on Trials for 3 IP each. Leaving early forfeits the reward. Mastery bits never award an unfinished challenge. A Tarot replay of Blind arc must happen after card selection. The original two instrument tests, four Crossings and six passage trials remain required.

@@ -1,0 +1,4 @@
+# Crew
+First ascension unlocks ring purchases and the Ascend pilot. Horizon unlocks Recast. The broken cap unlocks Appoint. Deep time reveals the Horizon pilot, which requires a permanent 3 IP installation. First dew reveals Deep time automation. Confluence enables automatic banking during intentional Slow tide runs. The Attacks relic opens automatic Confluence.
+ 
+Select a reset and cycle its minimum reward, light balance, elapsed seconds, priority and outside trial guard. Set Appoint's discipline separately. Higher priority wins, ties favor deeper resets. The minimum interval measures time since that specific reset. One successful pilot action per game tick. Turn off earlier pilots when banking for higher tiers. Orrery trials suspend reset pilots. Permanent mastery removes repeat trial requirements after the second Deep time. No automated first clears.

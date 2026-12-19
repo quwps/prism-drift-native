@@ -14,7 +14,7 @@ function orreryData(){
   charge:0,generators:0,stars:0,gear:0,breach:false,deep:0,unbound:false,slow:false,branches:0,stage:0,
   test:0,cleared:0,master:0,code:0,steps:0,solved:false,echo:'',secret:false,record:0,
   focus:0,crew:Array.from({length:7},crewDefaults),postChoice:0,shop:false,seen:['','','',''],dock:0,
-  pilotGear:false,chain:0,beat:0,action:0,marks:0,attack:0,ore:0,alloy:0,element:0,card:0,rot:0,mass:0,particles:0,epsilon:0,
+  lens:false,relay:false,pilotGear:false,chain:0,beat:0,action:0,marks:0,attack:0,ore:0,alloy:0,element:0,card:0,rot:0,mass:0,particles:0,epsilon:0,
   note:'Wind each ring. At its limit, fold it into a stronger orbit.'}
 }
 function stageAt(n){return X().stage>=n}
@@ -47,7 +47,7 @@ function orbitRate(){
   .mul(x.branches&1?3:1).mul(x.secret?1.2:1).mul(x.solved?1.2:1)
  if(x.test)rate=rate.pow(x.test===3?.55:.75).mul(x.branches&4?3:1)
  if(x.slow)rate=rate.pow(.52).mul(x.dew.add(1).pow(.18))
- return rate.mul(x.card===1?2:1).mul(1+.1*x.mass)
+ return rate.mul(x.lens?2:1).mul(x.card===1?2:1).mul(1+.1*x.mass)
 }
 const capLight=()=>X().breach?light('1e1000'):light(100000)
 function wind(i){
@@ -73,8 +73,8 @@ function orbitGain(k,i=0){
  switch(k){
   case 0:return light(x.asc[i]+1)
   case 1:return x.points.div(1200).sqrt().mul(x.branches&2?2:1).floor()
-  case 2:return x.prisms.div(3).sqrt().mul(1+.1*x.post[3]).floor().min(100)
-  case 3:return x.points.div(25000).sqrt().mul(3).mul(x.unbound?3:1).floor()
+  case 2:return x.prisms.div(3).sqrt().mul(1+.1*x.post[3]).floor().min(100).min(10000-x.post[i])
+  case 3:return x.points.div(25000).sqrt().mul(3).mul(x.unbound?3:1).mul(x.relay?2:1).floor()
   case 4:return x.unbound?x.points.div(300000).sqrt().floor():light(1)
   case 5:return x.points.div(3000).sqrt().mul(x.branches&1?2:1).floor()
   case 6:return x.points.div(500000).sqrt().floor()
@@ -212,7 +212,7 @@ function action(id,title,display,onClick,canClick=()=>true,unlocked=()=>true){
 for(let i=0;i<3;i++){
  action(251+i,orbitNames[i],()=>X().beat===i?'◆ Pulse':'◇',()=>playPulse(i))
  orbitButtons[251+i].style=()=>X().beat===i?{background:'#84efd3',color:'#071625'}:{background:'#20364d',color:'#d8ebfc'}
- action(11+i,orbitNames[i],()=>X().level[i]+' / '+orbitCap(i)+' · Rank '+X().asc[i]+'<br>'+formatWhole(orbitCost(i))+' light',()=>wind(i),
+ action(11+i,orbitNames[i],()=>'<span class="orbitDial" style="--fill:'+Math.round(360*X().level[i]/orbitCap(i))+'deg;--rim:'+['#158873','#985519','#6147a8'][i]+'"><b>'+X().level[i]+'/'+orbitCap(i)+'</b></span>Rank '+X().asc[i]+'<br>'+(X().level[i]===orbitCap(i)?'Ready to ascend':formatWhole(orbitCost(i))+' light'),()=>wind(i),
  ()=>X().points.gte(orbitCost(i))&&X().level[i]<orbitCap(i)&&!(X().test===1&&i===2))
  action(21+i,'Ascend',()=>orbitNames[i]+' · cap +2<br>Reset level, ×3 base',()=>rewind(0,i),()=>readyOrbit(0,i))
  action(71+i,['+3','×2','−1'][i],()=>orbitNames[i],()=>tune(i))
@@ -233,6 +233,8 @@ for(let i=0;i<2;i++)action(63+i,['Lens','Bridge'][i],()=>X().gear&(1<<i)?'Fitted
 action(93,'Horizon pilot',()=>X().pilotGear?'Installed':'3 IP · unlock auto Horizon',()=>{X().ip=X().ip.sub(3);X().pilotGear=true},()=>!X().pilotGear&&X().ip.gte(3),()=>stageAt(4))
 action(91,'Break Horizon',()=>X().breach?'Light uncapped':'Both arc trials · 100k light',()=>{X().breach=true;routeAdvance(3)},()=>!X().breach&&(X().cleared&3)===3&&X().points.gte(1e5)&&!X().test)
 action(92,'Unbind time',()=>X().unbound?'IP ×3 · EP scales':'2 EP + Crushed sky',()=>{X().ep=X().ep.sub(2);X().unbound=true;routeAdvance(5)},()=>!X().unbound&&X().ep.gte(2)&&(X().cleared&4))
+action(94,'Time lens',()=>X().lens?'Fitted · ×2 light':'1 EP · ×2 light',()=>{X().ep=X().ep.sub(1);X().lens=true},()=>!X().lens&&X().ep.gte(1),()=>X().unbound)
+action(95,'Star relay',()=>X().relay?'Fitted · ×2 IP':'2 EP · ×2 IP',()=>{X().ep=X().ep.sub(2);X().relay=true},()=>!X().relay&&X().ep.gte(2),()=>X().unbound)
 action(101,'Slow tide',()=>X().slow?'Abandon · no dew':'Begin · power ^0.52',()=>{if(confirm('Clear light, rings, prisms and posts. Keep higher currencies.')){clearOrbit(3);X().slow=!X().slow;routeAdvance(6)}},()=>!X().test)
 resetKey(102,5);resetKey(103,6)
 for(let i=0;i<3;i++)action(111+i,['Roots','Crown','Lantern'][i],()=>X().branches&(1<<i)?'Rooted':['2 dew · ×3 light, ×2 dew','2 dew · double prisms','5 dew · triple trial light + crew'][i],
@@ -242,6 +244,7 @@ function cycleCrew(field,values){
  const c=currentCrew()
  c[field]=values[(values.indexOf(c[field])+1)%values.length]
 }
+action(153,'Assist cipher',()=>X().solved?'Verified':'Show the next move',()=>X().note='Try −1, ×2, −1 from zero.',()=>!X().solved,()=>stageAt(2))
 action(121,'Ring buying',()=>X().shop?'Auto':'Manual',()=>X().shop=!X().shop)
 action(122,'Select reset',()=>rewindNames[X().focus],()=>{X().focus=(X().focus+1)%crewRanks.filter(stageAt).length})
 action(123,'Pilot',()=>currentCrew().on?'Enabled':'Disabled',()=>currentCrew().on=!currentCrew().on)
@@ -289,8 +292,8 @@ addLayer('x',{
  tabFormat:{
   Rings:{content:[xline(orbitHeader),xline(routeHint),xkeys(25),xline(()=>'Follow ◆ for light · Five hits add 0.5% crystal growth'),xkeys(1,2),xline(()=>formatWhole(X().prisms)+' prisms · '+sumOrbit(X().post)+' appointments'),xkeys(3),xline(()=>stageAt(1)?'Recast resets light and rings for prism power. Horizon also clears prisms and appointments. Preview before confirming.':'')]},
   Posts:{unlocked:()=>stageAt(1),content:[xline(orbitHeader),xline(()=>formatWhole(X().prisms)+' prisms · +45% output, +25% speed, stronger ascensions or +12% post power per rank. Appoint resets the run and prisms.'),xkeys(4,5)]},
-  Horizon:{unlocked:()=>stageAt(2),content:[xline(orbitHeader),xline(routeHint),xline(()=>formatWhole(X().ip)+' IP · '+formatWhole(X().ep)+' EP · '+X().deep+' deep resets · '+format(X().charge)+' charge'),['row',[['clickable',61],['clickable',62]]],['row',[['clickable',63],['clickable',64]]],xkeys(9),xline(()=>'Deep resets preserve ascensions on recast after one, prisms on appointment after two. Second deep reset keeps arc clears. Third keeps hardware.')]},
-  Trials:{unlocked:()=>stageAt(2),content:[xline(orbitHeader),xline(()=>'Beacon cipher · Reach 8 in three moves, wrapping at 11. '+X().code+' · '+X().steps+'/3 '+(X().solved?'✓ Solved':'')+'<br>Echo hint · Sweep the spectrum in order.'),xkeys(7),xline(()=>'Trial entry and exit clear light, rings, prisms and posts. Build on Rings. Silent gears needs the cipher. Crushed sky needs two deep resets.'),xkeys(8)]},
+  Horizon:{unlocked:()=>stageAt(2),content:[xline(orbitHeader),xline(routeHint),xline(()=>formatWhole(X().ip)+' IP · '+formatWhole(X().ep)+' EP · '+X().deep+' deep resets · '+format(X().charge)+' charge'),['row',[['clickable',61],['clickable',62]]],['row',[['clickable',63],['clickable',64]]],['row',[['clickable',91],['clickable',92],['clickable',93]]],['row',[['clickable',94],['clickable',95]]],xline(()=>'Deep resets preserve ascensions on recast after one, prisms on appointment after two. Second deep reset keeps arc clears. Third keeps hardware.')]},
+  Trials:{unlocked:()=>stageAt(2),content:[xline(orbitHeader),xline(()=>'Beacon cipher · Reach 8 in three moves, wrapping at 11. '+X().code+' · '+X().steps+'/3 '+(X().solved?'✓ Solved':'')+'<br>Echo hint · Sweep the spectrum in order.'),xkeys(7),['clickable',153],xline(()=>'Trial entry and exit clear light, rings, prisms and posts. Build on Rings. Silent gears needs the cipher. Crushed sky needs two deep resets.'),xkeys(8)]},
   Tide:{unlocked:()=>X().unbound,content:[xline(orbitHeader),xline(()=>formatWhole(X().dew)+' dew · '+formatWhole(X().knots)+' knots · Roots and Crown open Lantern. Knots boost light and dust. Confluence preserves posts on Horizon.'),xkeys(10,11)]},
   Outer:{unlocked:()=>stageAt(8),content:[xline(orbitHeader),xline(outerText),['clickables',()=>X().action<12?[[0,17,18,18,19,20,0,21,22,23,24,0][X().action],16]:[]]]},
   Crew:{unlocked:()=>stageAt(1),content:[xline(()=>'<h2>'+rewindNames[X().focus]+' pilot</h2>'+((X().focus===3&&!X().pilotGear)?'Install the Horizon pilot for 3 IP.':'')+'<p>'+resetScope(X().focus)+'</p>Higher priorities go first. Equal priority favors deeper resets. Trials pause reset pilots.'),xkeys(12,13,14,15)]}

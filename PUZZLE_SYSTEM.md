@@ -1,0 +1,2 @@
+# Tuning
+After Horizon use the trial console to reach eight in three steps modulo eleven. Each third step restarts the board. Example solution — subtract one, double, subtract one. Play Foam, Amber and Violet in order to find the echo. Both can be retried. Pulse chains use the marked ring and reward five hits with crystal growth. The shield sequence follows Amber, Foam, Violet. Heating three times and cooling once tunes the ingot to seven. Later stations check persistent puzzle win totals.

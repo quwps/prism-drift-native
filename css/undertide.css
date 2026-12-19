@@ -192,7 +192,6 @@ body,#app{background:var(--sea);color:var(--paper)}
 #x:after{content:'Orrery'}
 #app button[id^="clickable-x-"]{width:152px;height:auto;min-height:85px;margin:5px;padding:10px 6px;font-size:13px;overflow-wrap:anywhere}
 #app button[id^="clickable-x-"] h2{font-size:15px}
-#app button[id^="clickable-x-"] br:first-of-type{display:none}
 #app button:is(.upg,.buyable,.reset,.opt,.longUpg,.smallUpg){border:1px solid #07162533;text-shadow:none;transition:filter .12s}
 #app button:is(.upg,.buyable,.reset,.opt,.longUpg,.smallUpg).can{color:var(--dark)}
 #app button:is(.upg,.buyable,.reset).locked,#app .milestone,#app .challenge.locked{background:#1a3048;color:var(--muted);border:1px solid #496682;opacity:1}
@@ -245,4 +244,12 @@ body,#app{background:var(--sea);color:var(--paper)}
  #app .tabButton{min-height:34px}
  #app .sky{font-size:12px}
  #app .sky h1{font-size:21px}
+}
+#app button[id^="clickable-x-"]>span:first-child>br{display:none}
+#app .orbitDial{display:grid;place-items:center;width:54px;height:54px;margin:5px auto;border-radius:50%;background:conic-gradient(var(--rim) var(--fill),#98a6bb65 0)}
+.orbitDial b{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#112236;color:#eef6ff;font-size:13px}
+#app .tab button.can .orbitDial b{color:#eef6ff}
+@media(max-width:720px){
+ #app .tab .upgRow:has(.tabButton){padding-top:18px}
+ #app .upgRow:has([id^="clickable-x-"])>div{margin:0}
 }

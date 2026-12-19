@@ -1,2 +1,5 @@
 # Observatory route
 Wash pan → Orrery → ascend a ring → recast → appoint → Horizon → two restricted runs → shatter light cap → Deep time → two deep resets and a restricted run → breach → Slow tide → branch tree → Confluence. Outer stations depend on previous relics, collection and passage progress. Finish before sailing Homewater. All earlier expeditions remain recoverable. See js/orrery.js for live requirements and reward formulas.
+
+## Outer stations
+Each claim costs ceil(100000 × 1.46^previous claims) light. Trials needs Still water, Deaf current and one plate. Attacks matches three shields. Minerals needs 60 finds and six ore from brine. Refinement spends the ore and 90 glass. Elements tunes the alloy. Tarot needs ignition and a Sun or Moon choice. Tarot trials uses Wake and a Blind arc replay. Blight consumes 3,000 brine by Night Orchard. Singularity compresses light three times and requires Choir. Particles splits all three mass by Starless Sound. Epsilon pairs all twelve particles and requires Haven. Last light checks 96 Homewater finds and Hungry crab. Each stage strengthens dust and light through orbitPower. The final relic releases the sailing lock.

@@ -1,0 +1,2 @@
+# Visual checks
+The recording review is in CELESTIAL_UI_ANALYSIS.md. No separate progression screenshot accompanied v6. Chrome captures were inspected at 1280×860 and 390×844. Corrected the mobile back-button collision, missing line breaks between level and price, inactive card colors, tooltip inheritance and tab color transitions. Check the browser-captures artifacts for desktop and phone controls, field tabs, passage, engine and end screen. No complete WCAG certification or physical phone testing.
