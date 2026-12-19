@@ -31,7 +31,7 @@ function crystalGoal(sea,i){
 }
 function workRate(dust){
  // Diminishing returns keep the late dust multipliers useful without skipping entire seas.
- return (1+2*dust.max(1).log10().toNumber())*(hasUpgrade('q',22)?1.5:1)*(hasUpgrade('f',21)?1.25:1)
+ return (1+2*dust.add(1).div(1.5).max(1).log10().toNumber())*(hasUpgrade('q',22)?1.15:1)*(hasUpgrade('f',21)?1.15:1)
 }
 const facetIndex=(n,i)=>(i*[1,5,7,11,13,17,19][n]+n*13)%96
 const piece=(n,i)=>n*96+facetIndex(n,i)
@@ -230,7 +230,7 @@ function income(id){
  const p=player[id]
  const stockBonus=1+Math.min(1,player[{wake:'b',choir:'h',haven:'c'}[id]].points.add(1).log10().toNumber()/10)
  const upgrades=p.upgrades.length
- return (X().action>=8?1.1:1)*(X().card===2?2:1)*(hasUpgrade("e",21)?1+player.e.plates.min(30).toNumber()/100:1)*(1+upgrades*.3)*(1+Math.min(p.wins,12)*.05)*stockBonus*(hasChallenge(id,11)?1.25:1)
+ return (X().action>=8?1.1:1)*(X().card===2?1.2:1)*(hasUpgrade("e",21)?1+player.e.plates.min(30).toNumber()/100:1)*(1+upgrades*.15)*(1+Math.min(p.wins,12)*.05)*stockBonus*(hasChallenge(id,11)?1.25:1)
 }
 function resetBoard(id,message=''){
  const p=player[id]
@@ -239,8 +239,8 @@ function resetBoard(id,message=''){
 }
 function solveBoard(id){
  const p=player[id]
- p.wins++;p.ink=p.ink.add(2);activeWork(12)
- resetBoard(id,'Solved · +2 signal and 12% crystal growth')
+ p.wins++;p.ink=p.ink.add(2);activeWork(3)
+ resetBoard(id,'Solved · +2 signal and 3% crystal growth')
  chime(19)
 }
 const pageMove=(title,fn,ok=()=>true)=>({title,canClick:ok,onClick:fn})
@@ -314,7 +314,7 @@ for(const [idx,id] of passageIds.entries()){
   const n=first+k
   plans[n].forEach((title,j)=>{
    const key=11+k*10+j
-   upgrades[key]={title,description:['Recover the first message.','Restore the instrument.','Open the voyage trial.'][j]+' +30% base signal.',
+   upgrades[key]={title,description:['Recover the first message.','Restore the instrument.','Open the voyage trial.'][j]+' +15% base signal.',
     currencyLayer:id,currencyInternalName:'ink',currencyDisplayName:'signal',cost:new Decimal([5,18,48][j]),
     unlocked:()=>activePassage(id)&&player.survey.sea===n&&hasAchievement('journal',awardsAt(n,j))&&(!j||hasUpgrade(id,key-1)),
     onPurchase(){chime(10+j*3)}
@@ -374,10 +374,10 @@ addLayer('wheel',{
    if(Math.abs(w.angle-.5)>.105){w.streak=0;w.result='Too rough. Let the wheel turn.';return}
    w.streak++;w.angle=0;addPoints('wheel',new Decimal(1))
    player.q.points=player.q.points.add(10);chime(12)
-   w.result='Polished · +10 grit · +'+activeWork(hasUpgrade('q',31)?5:2)+' growth'
+   w.result='Polished · +10 grit · +'+activeWork(hasUpgrade('q',31)?1.2:1)+' growth'
   }),
   12:pageMove('Puzzles',()=>visit('journal','Puzzles'))
  },
  tabFormat:[fieldLine(()=>'<h2>Lap wheel</h2><div class="lap"><b style="left:'+100*player.wheel.angle+'%"></b></div>'+player.wheel.result+'<br>Streak · '+player.wheel.streak+' · Polished · '+formatWhole(player.wheel.points)),
-  'clickables',fieldLine(()=>'Each polish adds grit and 2% growth. Polishing paste raises that to 5%.')]
+  'clickables',fieldLine(()=>'Each polish adds grit and 1% growth. Polishing paste raises that to 1.2%.')]
 })

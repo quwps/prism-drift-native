@@ -15,37 +15,37 @@ function seaLayer(name,row,position,color,parents,resource,layerShown,data){
 function machine(id,title,cost){
  return {title,purchaseLimit:seaNumber(20),
   cost:n=>Decimal.pow(2.4,n).mul(cost).ceil(),
-  display(){return 'Level '+getBuyableAmount(id,11)+' / 20<br>+50% base output per level<br>'+formatWhole(this.cost())+' '+layers[id].resource},
+  display(){return 'Level '+getBuyableAmount(id,11)+' / 20<br>+15% base output per level<br>'+formatWhole(this.cost())+' '+layers[id].resource},
   canAfford(){return player[id].points.gte(this.cost())},
   buy(){player[id].points=player[id].points.sub(this.cost());addBuyables(id,11,seaNumber(1))}
  }
 }
-const pump=id=>getBuyableAmount(id,11).mul(.5).add(1)
+const pump=id=>getBuyableAmount(id,11).mul(.15).add(1)
 const stock=id=>player[id].points.add(1).log10().add(1)
 const flowText=id=>seaText(()=>format(seaRate(id))+' '+layers[id].resource+'/s')
 const shipside=id=>['main-display',flowText(id),'blank','upgrades','buyables']
-const returnPower=()=>1+atSea()*.35
+const returnPower=()=>1+atSea()*.12
 function seaRate(id){
- const x=pump(id).mul(tideRoute(true)).mul(returnPower()).mul(id==='c'&&atSea()>=7?3:1)
+ const x=pump(id).mul(tideRoute(true)).mul(returnPower()).mul(id==='c'&&atSea()>=7?1.2:1)
  switch(id){
-  case 'b':return x.mul(found()/24).mul(hasUpgrade('b',12)?3:1).mul(hasUpgrade('d',11)?3:1)
+  case 'b':return x.mul(found()/24).mul(hasUpgrade('b',12)?1.2:1).mul(hasUpgrade('d',11)?1.2:1)
    .mul(hasUpgrade('b',21)?stock('g'):1).mul(atDepth(11)?0:1)
-  case 'r':return x.mul(stock('b')).mul(.12).mul(hasUpgrade('r',11)?3:1)
-   .mul(hasChallenge('d',11)?2:1).mul(hasUpgrade('r',21)?stock('f'):1).mul(atDepth(12)?0:1)
-  case 'h':return x.mul(stock('b')).mul(.08).mul(hasUpgrade('h',11)?3:1)
-   .mul(hasChallenge('d',12)?2:1).mul(hasUpgrade('h',21)?stock('o'):1).mul(atDepth(21)?0:1)
+  case 'r':return x.mul(stock('b')).mul(.12).mul(hasUpgrade('r',11)?1.2:1)
+   .mul(hasChallenge('d',11)?1.2:1).mul(hasUpgrade('r',21)?stock('f'):1).mul(atDepth(12)?0:1)
+  case 'h':return x.mul(stock('b')).mul(.08).mul(hasUpgrade('h',11)?1.2:1)
+   .mul(hasChallenge('d',12)?1.2:1).mul(hasUpgrade('h',21)?stock('o'):1).mul(atDepth(21)?0:1)
   case 'c':{
    if(atDepth(22))return seaNumber(0)
    const reef=stock('r'),forge=stock('h')
    const course=[reef.mul(forge).sqrt(),reef.mul(.8),forge.mul(.8)][player.c.course]
    return x.mul(course)
-    .mul(hasUpgrade('t',11)?1+Math.min(2,player.b.wins*.1):1)
-    .mul(hasUpgrade('t',12)?1+Math.min(2,player.r.dives*.15):1)
-    .mul(hasUpgrade('t',21)?1+Math.min(2,player.h.wins*.1):1)
-    .mul(hasUpgrade('t',31)?1+Math.min(2,player.c.maps*.25):1)
-    .mul(hasUpgrade('t',32)?3:1).mul(.08).mul(hasUpgrade('c',11)?2:1).mul(hasUpgrade('d',12)?2:1)
-    .mul(hasUpgrade('c',12)?stock('g'):1).mul(hasChallenge('d',21)?2:1)
-    .mul(hasUpgrade('c',21)?1+crossings()*.5:1).mul(hasUpgrade('d',21)?2:1)
+    .mul(hasUpgrade('t',11)?1+Math.min(.5,player.b.wins*.1):1)
+    .mul(hasUpgrade('t',12)?1+Math.min(.5,player.r.dives*.15):1)
+    .mul(hasUpgrade('t',21)?1+Math.min(.5,player.h.wins*.1):1)
+    .mul(hasUpgrade('t',31)?1+Math.min(.5,player.c.maps*.25):1)
+    .mul(hasUpgrade('t',32)?1.2:1).mul(.08).mul(hasUpgrade('c',11)?1.2:1).mul(hasUpgrade('d',12)?1.2:1)
+    .mul(hasUpgrade('c',12)?stock('g'):1).mul(hasChallenge('d',21)?1.2:1)
+    .mul(hasUpgrade('c',21)?1+crossings()*.15:1).mul(hasUpgrade('d',21)?1.2:1)
   }
  }
 }
@@ -53,7 +53,7 @@ function produce(id,dt){
  if(layers[id].layerShown())addPoints(id,seaRate(id).mul(dt))
 }
 function payout(id){
- activeWork(6)
+ activeWork(2)
  // A manual success still pays during a shutdown.
  const seconds=hasUpgrade('d',22)?60:30
  addPoints(id,seaRate(id).mul(seconds).max(30*returnPower()))
@@ -85,8 +85,8 @@ addLayer('b',{
  clickables:valveButtons,
  buyables:{11:machine('b','Siphon',45)},
  upgrades:{
-  11:seaUpgrade('Salt drill','Double quarry production.',60),
-  12:{...seaUpgrade('Intake','Triple brine flow.',240),unlocked:()=>earned(28)},
+  11:seaUpgrade('Salt drill','Quarry production ×1.2.',60),
+  12:{...seaUpgrade('Intake','+20% brine flow.',240),unlocked:()=>earned(28)},
   21:{...seaUpgrade('Organ pipes','Held chords multiply brine by 1 + log₁₀(chords + 1).',950),unlocked:()=>earned(36)}
  },
  update(dt){produce('b',dt)},
@@ -113,8 +113,8 @@ addLayer('r',{
  ...seaLayer('Reef',3,0,'#88efad',['b'],'pearls',()=>found()>=60,()=>({depth:0,seed:731,cargo:0,dives:0,report:'Lines ready.'})),
  buyables:{11:machine('r','Nursery',70)},
  upgrades:{
-  11:seaUpgrade('Moon pool','Triple pearl growth.',90),
-  12:{...seaUpgrade('Nacre','Double facet gain.',250),unlocked:()=>earned(64)},
+  11:seaUpgrade('Moon pool','+20% pearl growth.',90),
+  12:{...seaUpgrade('Nacre','Facet gain ×1.2.',250),unlocked:()=>earned(64)},
   21:{...seaUpgrade('Pearl eye','Held facets increase growth logarithmically.',750),unlocked:()=>earned(72)},
   22:{...seaUpgrade('Resin','Reduce leak risk from 10 to 6 percentage points per depth.',1200),unlocked:()=>earned(88)}
  },
@@ -155,8 +155,8 @@ addLayer('h',{
   ()=>({temp:0,moves:0,wins:0,report:'Cold kiln'})),
  buyables:{11:machine('h','Crucible',65)},
  upgrades:{
-  11:seaUpgrade('Baffles','Triple glass production.',80),
-  12:{...seaUpgrade('Silvering','Increase star gain by 50% before the softcap.',320),unlocked:()=>earned(40)},
+  11:seaUpgrade('Baffles','+20% glass production.',80),
+  12:{...seaUpgrade('Silvering','Increase star gain by 20% before the softcap.',320),unlocked:()=>earned(40)},
   21:{...seaUpgrade('Solar oven','Held stars increase glass production logarithmically.',840),unlocked:()=>earned(56)}
  },
  update(dt){produce('h',dt)},
@@ -201,7 +201,7 @@ function steer(delta){
  c.bearing=(c.bearing+delta+8)%8;c.turns++
  if(c.bearing===buoys()[c.mark])c.mark++
  if(c.mark===3){
-  c.maps++;activeWork(8);c.report='Route charted · +8% growth.'
+  c.maps++;activeWork(2.5);c.report='Route charted · +2.5% growth.'
   addPoints('c',seaRate('c').mul(40).max(40*returnPower()))
   chime(21)
  }else if(c.turns===6)c.report='Fog closed in.'
@@ -216,9 +216,9 @@ addLayer('c',{
   ()=>({course:0,maps:0,turns:0,mark:0,bearing:0,report:'Under way'})),
  buyables:{11:machine('c','Survey crew',140)},
  upgrades:{
-  11:seaUpgrade('Tide table','Double chart output.',150),
+  11:seaUpgrade('Tide table','+20% chart output.',150),
   12:seaUpgrade('Sonar','Held chords multiply charts by 1 + log₁₀(chords + 1).',520),
-  21:seaUpgrade('Pilot guild','+50% chart output per crossing.',1650)
+  21:seaUpgrade('Pilot guild','+15% chart output per crossing.',1650)
  },
  update(dt){produce('c',dt)},
  clickables:courseButtons,
@@ -236,9 +236,9 @@ const counters=()=>[player.b.wins,player.r.dives,player.h.wins,player.c.maps]
 const crossingNames=['valve clears','deep returns','fired panes','routes']
 const trials={}
 for(const [id,name,threshold,rule,targets,rewardText] of [
- [11,'Salt drought',0,'Brine stops. Pairs now skip one valve. Solve boards in Brine works → Valves.',[3,0,0,0],'Double pearl flow.'],
- [12,'Red water',1,'Pearls stop. Bank at depth 4 or deeper in Reef → Dive.',[0,3,0,0],'Double glass flow.'],
- [21,'Cold sun',2,'Glass stops. Start each firing at 4°. Fire exact temperatures in Foundry → Kiln.',[0,0,4,0],'Double chart output.'],
+ [11,'Salt drought',0,'Brine stops. Pairs now skip one valve. Solve boards in Brine works → Valves.',[3,0,0,0],'+20% pearl flow.'],
+ [12,'Red water',1,'Pearls stop. Bank at depth 4 or deeper in Reef → Dive.',[0,3,0,0],'+20% glass flow.'],
+ [21,'Cold sun',2,'Glass stops. Start each firing at 4°. Fire exact temperatures in Foundry → Kiln.',[0,0,4,0],'+20% chart output.'],
  [22,'Blank horizon',4,'Chart engines stop. Complete a circuit across all four games.',[1,1,1,2],'Double the flat chart bonus from the three workshops.']
 ]){
  trials[id]={
@@ -258,9 +258,9 @@ addLayer('d',{
  ...seaLayer('Crossings',4,1,'#f792ba',['h','r'],'seals',firstVoyage,()=>({start:[0,0,0,0]})),
  challenges:trials,
  upgrades:{
-  11:seaUpgrade('Wellhead','Triple brine.',1),
-  12:seaUpgrade('Pilot light','Double chart output.',1),
-  21:seaUpgrade('Star atlas','Double chart output again.',1),
+  11:seaUpgrade('Wellhead','+20% brine.',1),
+  12:seaUpgrade('Pilot light','+20% chart output.',1),
+  21:seaUpgrade('Star atlas','+20% chart output again.',1),
   22:seaUpgrade('Prize purse','Double workshop time awards from 30 to 60 seconds.',1)
  },
  tabFormat:{
@@ -276,7 +276,7 @@ const beaconMilestones=[
  [4,'Blank horizon opens. Every coast vanishes from the maps.'],
  [5,'Automatic nurseries and crucibles. Green light fills the bilge.'],
  [6,'Survey crews survive lens resets. The crew remembers your name.'],
- [7,'Chart output triples. A hundred voices count down together.'],
+ [7,'Chart output rises 20%. A hundred voices count down together.'],
  [8,'Ignite the beacon after four crossings. The fog is listening.']
 ]
 function tend(id){
@@ -318,12 +318,12 @@ addLayer('t',{
   if(atSea()>=5){tend('r');tend('h')}
  },
  upgrades:{
-  11:project(2,'b','brine',25000,'Pressure lamp','+10% charts per valve board, up to +200%.'),
-  12:project(3,'r','pearls',18000,'Pearl inlay','+15% charts per deep return, up to +200%.'),
-  21:project(4,'h','glass',30000,'Fresnel lens','+10% charts per pane fired, up to +200%.'),
+  11:project(2,'b','brine',25000,'Pressure lamp','+10% charts per valve board, up to +50%.'),
+  12:project(3,'r','pearls',18000,'Pearl inlay','+15% charts per deep return, up to +50%.'),
+  21:project(4,'h','glass',30000,'Fresnel lens','+10% charts per pane fired, up to +50%.'),
   22:project(5,'f','facets',50000,'Signal relay','Workshop wins add 20 seconds of charts.'),
-  31:project(6,'c','charts',60000,'Sea atlas','+25% charts per Helm route, up to +200%.'),
-  32:project(7,'o','stars',10,'Daylight','Triple chart production.')
+  31:project(6,'c','charts',60000,'Sea atlas','+25% charts per Helm route, up to +50%.'),
+  32:project(7,'o','stars',10,'Daylight','+20% chart production.')
  },
  milestones:Object.fromEntries(beaconMilestones.map(([n,text],i)=>[i,{
   requirementDescription:'Lens '+n,effectDescription:text,done:()=>atSea()>=n
@@ -334,7 +334,7 @@ addLayer('t',{
  },
  tabFormat:{
   Tower:{content:[seaText(lantern),'main-display','prestige-button','resource-display',
-  seaText(()=>player.t.lit?'The beacon reveals a second coastline. Open Wake below the tower.':atSea()<8?'Each lens adds 35% base output and one quarry multiplier. Spend all charts and lose survey crews until lens 6. Keep all other progress.':'All eight lenses installed. Complete all crossings and ignite.'),
+  seaText(()=>player.t.lit?'The beacon reveals a second coastline. Open Wake below the tower.':atSea()<8?'Each lens adds 12% base output to sea works and quarry. Spend all charts and lose survey crews until lens 6. Keep all other progress.':'All eight lenses installed. Complete all crossings and ignite.'),
   seaText(()=>crossings()+' / 4 crossings'),'clickables']},
   Projects:{unlocked:()=>atSea()>=2,content:[seaText(()=>'New projects at lenses 2–7. Spend supplies from other layers. Previous wins count.'),'upgrades']},
   Log:{content:['milestones']}

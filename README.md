@@ -2,7 +2,7 @@
 
 [Play](https://quwps.github.io/prism-drift-native/) · [Upstream TMT](https://github.com/Acamaeda/The-Modding-Tree/tree/4d8a86c)
 
-The station under the reef is ringing. Collect 96 minerals and raise 12 lifetime stars to surface. Then chart the outer sea, clear four crossings and ignite an eight-lens beacon. Its light reveals six more voyages. Version 6 keeps earlier TMT saves. A partially grown version 3 crystal keeps its completion percentage.
+The station under the reef is ringing. Collect 96 minerals and raise 12 lifetime stars to surface. Then chart the outer sea, clear four crossings and ignite an eight-lens beacon. Its light reveals six more voyages. Version 7 keeps earlier TMT saves. A partially grown version 3 crystal keeps its completion percentage.
 
 ## Pacing and the home tree
 
@@ -14,10 +14,10 @@ The four illustrated dock controls open the field journal. Press A, S, C or P fo
 ## First dive
 
 * Open Q and follow the gold diamond. Each correct strike gives dust, grit and crystal growth. The reward grows for the first five hits. A miss breaks the chain but keeps earned resources.
-* Buy the Wash pan for 8 grit. It opens Diamond bits, Chisel and Sluice during Quartz. Choose Chisel for double strike growth or Sluice for three times the dust production. Buy both to unlock the Mill for 50% more passive growth.
-* At 60 dust, click **Cut facets** in Q or open F. Cutting clears dust, grit and drill levels. Keep Quarry upgrades and all crystal growth. Spend the first facet on Refraction for four times the dust production. This unlocks Rain wheel for 6 facets. Earn Halite and buy Rain wheel to unlock Facet focus.
-* Lap wheel hits give 10 grit and 2% crystal growth. After Quartz and the Mill, buy Polishing paste to raise that to 5%. Instrument successes give 3%, workshop wins give 6%, chart routes give 8% and post-Beacon puzzles give 12%.
-* Open I to strike the moving note. Strike when the filled square enters the gold frame. At eight finds, pour batches of two or five to reach the target exactly. Each success gives a permanent chord and triples dust for 30 seconds. Turn on Bell to hear the notes.
+* Buy the Wash pan for 8 grit. It opens Diamond bits, Chisel and Sluice during Quartz. Choose Chisel for 20% more strike growth or Sluice for 20% more dust. Buy both to unlock the Mill for 15% more passive growth.
+* At 60 dust, click **Cut facets** in Q or open F. Cutting clears dust, grit and drill levels. Keep Quarry upgrades and all crystal growth. Spend the first facet on Refraction for 20% more dust. This unlocks Rain wheel for 6 facets. Earn Halite and buy Rain wheel to unlock Facet focus.
+* Lap wheel hits give 10 grit and 1% crystal growth. After Quartz and the Mill, buy Polishing paste to raise that to 1.2%. Instrument successes give 1%, workshop wins give 2%, chart routes give 2.5% and post-Beacon puzzles give 3%.
+* Open I to strike the moving note. Strike when the filled square enters the gold frame. At eight finds, pour batches of two or five to reach the target exactly. Each success gives a permanent chord and increases dust by 25% for 30 seconds. Turn on Bell to hear the notes.
 * Try the two trials before raising a star. Finish the trial to bank its reward. Prestige ends an active attempt.
 * After eight finds, raise stars at O with at least 40 unspent facets. Four stars automate facet production. Spend stars freely toward the lifetime goal.
 * A holds the illustrated cabinet and replayable transmissions. Use the gear for TMT save controls. Offline credit is limited to 72 hours.

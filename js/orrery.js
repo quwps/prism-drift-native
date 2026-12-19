@@ -31,7 +31,7 @@ function playPulse(i){
  const before=x.points
  x.points=x.points.add(orbitRate().mul(seconds)).min(capLight())
  x.note='Chain '+x.chain+' · +'+format(x.points.sub(before))+' light'
- if(x.chain%5===0)activeWork(.5)
+ if(x.chain%5===0)activeWork(.2)
  chime([0,4,7][i])
 }
 function orbitRate(){
@@ -39,15 +39,15 @@ function orbitRate(){
  let rate=light(.45).add(player.points.max(1).log10().min(10).mul(.055))
  for(let i=0;i<3;i++){
   if(x.test===1&&i===2)continue
-  rate=rate.add(light(x.level[i]+1).mul([.35,.8,1.4][i]).mul(Decimal.pow(2+boost,x.asc[i])))
+  rate=rate.add(light(x.level[i]+1).mul([.35,.8,1.4][i]).mul(Decimal.pow(1+.35*boost,x.asc[i])))
  }
- rate=rate.mul(1+x.post[0]*.45*power).mul(1+x.post[1]*.25*power)
+ rate=rate.mul(1+x.post[0]*.2*power).mul(1+x.post[1]*.15*power)
   .mul(x.prisms.add(1).pow(.55)).pow(1+x.prisms.add(1).log10().min(5).toNumber()*.035)
-  .mul(1+(x.test===2?0:x.charge)*(x.gear&2?2:1)).mul(1+x.stars).mul(x.gear&1?3:1).mul(1+x.deep).mul(orbitPower())
-  .mul(x.branches&1?3:1).mul(x.secret?1.2:1).mul(x.solved?1.2:1)
- if(x.test)rate=rate.pow(x.test===3?.55:.75).mul(x.branches&4?3:1)
+  .mul(1+(x.test===2?0:x.charge*.15)*(x.gear&2?1.2:1)).mul(1+.2*x.stars).mul(x.gear&1?1.2:1).mul(1+.2*x.deep).mul(orbitPower())
+  .mul(x.branches&1?1.2:1).mul(x.secret?1.2:1).mul(x.solved?1.2:1)
+ if(x.test)rate=rate.pow(x.test===3?.55:.75).mul(x.branches&4?1.2:1)
  if(x.slow)rate=rate.pow(.52).mul(x.dew.add(1).pow(.18))
- return rate.mul(x.lens?2:1).mul(x.card===1?2:1).mul(1+.1*x.mass)
+ return rate.mul(x.lens?1.2:1).mul(x.card===1?1.2:1).mul(1+.1*x.mass)
 }
 const capLight=()=>X().breach?light('1e1000'):light(100000)
 function wind(i){
@@ -181,7 +181,7 @@ const stations=[
  ['Minerals','Collect 60 crystals and extract 6 ore.',()=>found()>=60&&X().ore>=6,'Keep the ore vein'],
  ['Refinement','Smelt three ingots using ore and Foundry glass.',()=>X().alloy>=3,'Unlock alloy tuning'],
  ['Elements','Tune the alloy to 7 using heat and cooling.',()=>X().element===7,'Unlock the deck'],
- ['Tarot','Light the Beacon and choose Sun or Moon.',()=>player.t.lit&&X().card>0,'Sun doubles light, Moon doubles signal'],
+ ['Tarot','Light the Beacon and choose Sun or Moon.',()=>player.t.lit&&X().card>0,'Sun +20% light, Moon +20% signal'],
  ['Tarot trials','Win a Wake puzzle and replay Blind arc with a card.',()=>player.wake.wins>0&&X().marks>0,'Keep the chosen card'],
  ['Blight','Reach Night Orchard. Purge the infection with three pulses.',()=>player.survey.sea>=3&&X().rot===3,'Stabilize signal · +10%'],
  ['Singularity','Compress light three times and solve a Choir puzzle.',()=>X().mass>=3&&player.choir.wins>0,'Each held mass adds 10% light'],
@@ -214,7 +214,7 @@ for(let i=0;i<3;i++){
  orbitButtons[251+i].style=()=>X().beat===i?{background:'#84efd3',color:'#071625'}:{background:'#20364d',color:'#d8ebfc'}
  action(11+i,orbitNames[i],()=>'<span class="orbitDial" style="--fill:'+Math.round(360*X().level[i]/orbitCap(i))+'deg;--rim:'+['#158873','#985519','#6147a8'][i]+'"><b>'+X().level[i]+'/'+orbitCap(i)+'</b></span>Rank '+X().asc[i]+'<br>'+(X().level[i]===orbitCap(i)?'Ready to ascend':formatWhole(orbitCost(i))+' light'),()=>wind(i),
  ()=>X().points.gte(orbitCost(i))&&X().level[i]<orbitCap(i)&&!(X().test===1&&i===2))
- action(21+i,'Ascend',()=>orbitNames[i]+' · cap +2<br>Reset level, ×3 base',()=>rewind(0,i),()=>readyOrbit(0,i))
+ action(21+i,'Ascend',()=>orbitNames[i]+' · cap +2<br>Reset level, ×1.35 base',()=>rewind(0,i),()=>readyOrbit(0,i))
  action(71+i,['+3','×2','−1'][i],()=>orbitNames[i],()=>tune(i))
  const n=i+1
  action(81+i,orbitTests[n],()=> (X().test===n?X().points.gte(testGoal[n])?'Claim':'Abandon':'Enter')+' · '+testGoal[n]+'<br>'+['No Violet','No generators','Power ^0.55'][i]+'<br>'+((X().cleared>>i)&1?'Cleared':(X().master>>i)&1?'Mastered':'New')+' · +3 IP',
@@ -227,17 +227,17 @@ function resetKey(id,k,i=0){
 resetKey(31,1);resetKey(32,3);resetKey(33,4)
 for(let i=0;i<4;i++)resetKey([41,42,51,52][i],2,i)
 action(61,'Dynamo',()=>X().generators+' · +charge<br>2 IP',()=>{X().ip=X().ip.sub(2);X().generators++},()=>X().ip.gte(2)&&X().generators<30)
-action(62,'Chart star',()=>X().stars+' · +1× light<br>2 IP',()=>{X().ip=X().ip.sub(2);X().stars++},()=>X().ip.gte(2)&&X().stars<30)
-for(let i=0;i<2;i++)action(63+i,['Lens','Bridge'][i],()=>X().gear&(1<<i)?'Fitted':['1 IP · ×3 light','2 IP · ×2 charge'][i],
+action(62,'Chart star',()=>X().stars+' · +20% light<br>2 IP',()=>{X().ip=X().ip.sub(2);X().stars++},()=>X().ip.gte(2)&&X().stars<30)
+for(let i=0;i<2;i++)action(63+i,['Lens','Bridge'][i],()=>X().gear&(1<<i)?'Fitted':['1 IP · ×1.2 light','2 IP · ×1.2 charge'][i],
  ()=>{X().ip=X().ip.sub(i+1);X().gear|=1<<i},()=>!(X().gear&(1<<i))&&X().ip.gte(i+1)&&(!i||(X().gear&1)&&hasAchievement('x',11)))
 action(93,'Horizon pilot',()=>X().pilotGear?'Installed':'3 IP · unlock auto Horizon',()=>{X().ip=X().ip.sub(3);X().pilotGear=true},()=>!X().pilotGear&&X().ip.gte(3),()=>stageAt(4))
 action(91,'Break Horizon',()=>X().breach?'Light uncapped':'Both arc trials · 100k light',()=>{X().breach=true;routeAdvance(3)},()=>!X().breach&&(X().cleared&3)===3&&X().points.gte(1e5)&&!X().test)
 action(92,'Unbind time',()=>X().unbound?'IP ×3 · EP scales':'2 EP + Crushed sky',()=>{X().ep=X().ep.sub(2);X().unbound=true;routeAdvance(5)},()=>!X().unbound&&X().ep.gte(2)&&(X().cleared&4))
-action(94,'Time lens',()=>X().lens?'Fitted · ×2 light':'1 EP · ×2 light',()=>{X().ep=X().ep.sub(1);X().lens=true},()=>!X().lens&&X().ep.gte(1),()=>X().unbound)
+action(94,'Time lens',()=>X().lens?'Fitted · ×1.2 light':'1 EP · ×1.2 light',()=>{X().ep=X().ep.sub(1);X().lens=true},()=>!X().lens&&X().ep.gte(1),()=>X().unbound)
 action(95,'Star relay',()=>X().relay?'Fitted · ×2 IP':'2 EP · ×2 IP',()=>{X().ep=X().ep.sub(2);X().relay=true},()=>!X().relay&&X().ep.gte(2),()=>X().unbound)
 action(101,'Slow tide',()=>X().slow?'Abandon · no dew':'Begin · power ^0.52',()=>{if(confirm('Clear light, rings, prisms and posts. Keep higher currencies.')){clearOrbit(3);X().slow=!X().slow;routeAdvance(6)}},()=>!X().test)
 resetKey(102,5);resetKey(103,6)
-for(let i=0;i<3;i++)action(111+i,['Roots','Crown','Lantern'][i],()=>X().branches&(1<<i)?'Rooted':['2 dew · ×3 light, ×2 dew','2 dew · double prisms','5 dew · triple trial light + crew'][i],
+for(let i=0;i<3;i++)action(111+i,['Roots','Crown','Lantern'][i],()=>X().branches&(1<<i)?'Rooted':['2 dew · ×1.2 light, ×2 dew','2 dew · double prisms','5 dew · +20% trial light + crew'][i],
  ()=>{X().dew=X().dew.sub(i===2?5:2);X().branches|=1<<i},()=>!(X().branches&(1<<i))&&X().dew.gte(i===2?5:2)&&(i!==2||(X().branches&3)===3))
 const currentCrew=()=>X().crew[X().focus]
 function cycleCrew(field,values){
@@ -258,7 +258,7 @@ stationKey(181,2,'Extract',()=>X().ore+' ore · 50 brine',()=>{player.b.points=p
 stationKey(182,3,'Smelt',()=>X().alloy+' ingots · 2 ore + 30 glass',()=>{X().ore-=2;X().alloy++;player.h.points=player.h.points.sub(30)},()=>X().ore>=2&&player.h.points.gte(30))
 for(let i=0;i<2;i++){
  stationKey(191+i,4,i?'Cool −2':'Heat +3',()=>X().element+' / 7',()=>X().element=(X().element+(i?9:3))%11)
- stationKey(201+i,5,i?'Moon':'Sun',()=>i?'×2 signal':'×2 light',()=>X().card=i+1)
+ stationKey(201+i,5,i?'Moon':'Sun',()=>i?'×1.2 signal':'×1.2 light',()=>X().card=i+1)
 }
 stationKey(211,7,'Purge',()=>X().rot+' / 3 · 1,000 brine',()=>{player.b.points=player.b.points.sub(1000);X().rot++},()=>player.b.points.gte(1000)&&X().rot<3)
 stationKey(221,8,'Compress',()=>X().mass+' / 3 · halve light',()=>{X().points=X().points.div(2);X().mass++},()=>X().points.gte(1e5)&&X().mass<3)
@@ -290,8 +290,8 @@ addLayer('x',{
   13:{name:'The echo',done:()=>X().secret,tooltip:'Find the echo for Confluence.'}
  },
  tabFormat:{
-  Rings:{content:[xline(orbitHeader),xline(routeHint),xkeys(25),xline(()=>'Follow ◆ for light · Five hits add 0.5% crystal growth'),xkeys(1,2),xline(()=>formatWhole(X().prisms)+' prisms · '+sumOrbit(X().post)+' appointments'),xkeys(3),xline(()=>stageAt(1)?'Recast resets light and rings for prism power. Horizon also clears prisms and appointments. Preview before confirming.':'')]},
-  Posts:{unlocked:()=>stageAt(1),content:[xline(orbitHeader),xline(()=>formatWhole(X().prisms)+' prisms · +45% output, +25% speed, stronger ascensions or +12% post power per rank. Appoint resets the run and prisms.'),xkeys(4,5)]},
+  Rings:{content:[xline(orbitHeader),xline(routeHint),xkeys(25),xline(()=>'Follow ◆ for light · Five hits add 0.2% crystal growth'),xkeys(1,2),xline(()=>formatWhole(X().prisms)+' prisms · '+sumOrbit(X().post)+' appointments'),xkeys(3),xline(()=>stageAt(1)?'Recast resets light and rings for prism power. Horizon also clears prisms and appointments. Preview before confirming.':'')]},
+  Posts:{unlocked:()=>stageAt(1),content:[xline(orbitHeader),xline(()=>formatWhole(X().prisms)+' prisms · +20% output, +15% speed, stronger ascensions or +12% post power per rank. Appoint resets the run and prisms.'),xkeys(4,5)]},
   Horizon:{unlocked:()=>stageAt(2),content:[xline(orbitHeader),xline(routeHint),xline(()=>formatWhole(X().ip)+' IP · '+formatWhole(X().ep)+' EP · '+X().deep+' deep resets · '+format(X().charge)+' charge'),['row',[['clickable',61],['clickable',62]]],['row',[['clickable',63],['clickable',64]]],['row',[['clickable',91],['clickable',92],['clickable',93]]],['row',[['clickable',94],['clickable',95]]],xline(()=>'Deep resets preserve ascensions on recast after one, prisms on appointment after two. Second deep reset keeps arc clears. Third keeps hardware.')]},
   Trials:{unlocked:()=>stageAt(2),content:[xline(orbitHeader),xline(()=>'Beacon cipher · Reach 8 in three moves, wrapping at 11. '+X().code+' · '+X().steps+'/3 '+(X().solved?'✓ Solved':'')+'<br>Echo hint · Sweep the spectrum in order.'),xkeys(7),['clickable',153],xline(()=>'Trial entry and exit clear light, rings, prisms and posts. Build on Rings. Silent gears needs the cipher. Crushed sky needs two deep resets.'),xkeys(8)]},
   Tide:{unlocked:()=>X().unbound,content:[xline(orbitHeader),xline(()=>formatWhole(X().dew)+' dew · '+formatWhole(X().knots)+' knots · Roots and Crown open Lantern. Knots boost light and dust. Confluence preserves posts on Horizon.'),xkeys(10,11)]},

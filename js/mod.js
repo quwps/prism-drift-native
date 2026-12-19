@@ -4,8 +4,8 @@ let modInfo = {
  modFiles:["layers.js","horizon.js","passage.js","engine.js","orrery.js","tree.js"],
  discordName:"",discordLink:""
 }
-let VERSION={num:6,name:"Orrery"}
-let changelog="Orrery · Wind the rings after Wash pan. Finish Last light before sailing Homewater. Tide Engine · At 24 finds convert brine into pressure and permanent plates.  Dust production and active play grow crystals. Cut your first facet at 60 dust."
+let VERSION={num:7,name:"Long tides"}
+let changelog="Long tides · Smaller production bonuses throughout. All existing progress is kept. Orrery · Wind the rings after Wash pan. Finish Last light before sailing Homewater. Tide Engine · At 24 finds convert brine into pressure and permanent plates.  Dust production and active play grow crystals. Cut your first facet at 60 dust."
 let winText="The last ship enters the harbor. You leave the buoy ringing for the next keeper."
 var doNotCallTheseFunctionsEveryTick=[],backgroundStyle={}
 var displayThings=[()=>surveyTitle(),()=>surveyClock()]
@@ -35,20 +35,24 @@ function fixOldSave(version){
 }
 function firstVoyage(){return found()===96 && player.o.total.gte(12)}
 function isEndgame(){return player.survey.sea===7}
+const surgeFactor=1.25
+const bitBoost=()=>getBuyableAmount('q',11).mul(.12).add(1)
+const facetBoost=()=>player.f.total.add(1).pow(.22)
+const starBoost=()=>player.o.total.add(1).pow(.45)
+const chordBoost=()=>player.g.points.add(1).pow(.12)
 function getPointGen(){
- let gain=player.o.total.add(1).pow(1.6).mul(1+found()/24)
- if(!hasUpgrade('q',11)&&!found())gain=gain.mul(.5)
+ let gain=starBoost().mul(.5).mul(1+found()*.005)
  if(!inChallenge('g',11)){
-  gain=gain.mul(getBuyableAmount('q',11).add(1))
-  if(hasUpgrade('q',11))gain=gain.mul(2)
-  if(hasUpgrade('q',12))gain=gain.mul(3)
+  gain=gain.mul(bitBoost())
+  if(hasUpgrade('q',11))gain=gain.mul(1.2)
+  if(hasUpgrade('q',12))gain=gain.mul(1.2)
  }
- if(!inChallenge('g',12))gain=gain.mul(player.f.total.add(1).sqrt())
- if(hasUpgrade('f',11))gain=gain.mul(4)
- if(hasUpgrade('o',11))gain=gain.mul(8)
- if(hasChallenge('g',11))gain=gain.mul(2)
- if(player.g.surge>0)gain=gain.mul(3)
- return gain.mul(orbitPower()).mul(tideRoute(false)).mul(hasUpgrade("b",11)?2:1).mul(player.t.points.add(1)).mul(player.g.points.add(1).pow(.35))
+ if(!inChallenge('g',12))gain=gain.mul(facetBoost())
+ if(hasUpgrade('f',11))gain=gain.mul(1.2)
+ if(hasUpgrade('o',11))gain=gain.mul(1.2)
+ if(hasChallenge('g',11))gain=gain.mul(1.2)
+ if(player.g.surge>0)gain=gain.mul(surgeFactor)
+ return gain.mul(orbitPower()).mul(tideRoute(false)).mul(hasUpgrade("b",11)?1.2:1).mul(player.t.points.mul(.12).add(1)).mul(chordBoost())
 }
 
 // TMT 2.7 checks player.autosave at unload, but stores it in options.

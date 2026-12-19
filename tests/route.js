@@ -16,24 +16,24 @@ function expedition(){
  press('q',21)
  check(player.f.points.eq(1)&&hasUpgrade('q',11)&&player.survey.work===before,'first cut')
  purchase('f',11)
- advance(10)
+ advance(95)
  purchase('q',21);purchase('q',12)
- advance(8)
+ advance(180)
  purchase('q',22)
- advance(3);buyBuyable('q',11)
+ advance(20);buyBuyable('q',11)
  check(lensCount().eq(1)&&!found(),'Quartz bit')
  const started=player.timePlayed
- for(let j=0;j<110&&!found();j++)press('q',11+player.q.vein)
+ for(let j=0;j<350&&!found();j++)press('q',11+player.q.vein)
  check(found()===1&&player.timePlayed===started,'finish by hand without advancing clock')
- advance(120)
+ advance(3000)
  reset('f')
  check(lensCount().eq(0)&&hasMilestone('f',1),'facet reset')
  purchase('f',12)
  for(let j=0;j<200&&found()<24;j++){
-  advance(600)
-  if(earned(3)&&!hasUpgrade('f',21))purchase('f',21)
+  advance(3600)
+  if(earned(3)&&player.f.points.gte(12)&&!hasUpgrade('f',21))purchase('f',21)
  }
- check(found()>=24,'trials')
+ check(found()>=24&&hasUpgrade('f',21),'trials')
  startChallenge('g',12)
  for(const n of [10,11,12,13,14,15]){
   if(n%2)press('g',22)
@@ -54,9 +54,9 @@ function expedition(){
  reset('f')
  reset('o')
  check(hasMilestone('o',1)&&player.f.points.eq(0),'star reset')
- purchase('o',11);purchase('o',12)
+ const beforeMirror=getPointGen();purchase('o',11);check(getPointGen().div(beforeMirror).sub(1.2).abs().lt(1e-9),'Sun mirror multiplier');purchase('o',12)
  advance(10);check(hasUpgrade("q",12),"star keeps tools")
- for(let j=0;j<500&&found()<96;j++)advance(1800)
+ for(let j=0;j<500&&found()<96;j++)advance(10800)
  if(player.o.total.lt(12)||player.o.points.lt(10))reset("o")
  check(firstVoyage()&&player.a.achievements.length===98&&player.q.milestones.length===12,'finish')
  for(let id of [11,12,21,22,31,32]){
@@ -104,10 +104,10 @@ function beyond(ignite=true){
  tick(3000)
  for(const id of ['b','r','h','c']){
   for(const key of [11,12,21,...(id==='r'?[22]:[])]){
-   if(player[id].points.lt(tmp[id].upgrades[key].cost))tick(3000)
+   for(let n=0;n<30&&player[id].points.lt(tmp[id].upgrades[key].cost);n++)tick(3000)
    buy(id,key)
   }
-  tick(600);buyBuyable(id,11);assert(getBuyableAmount(id,11).eq(1),'machine '+id)
+  tick(6000);buyBuyable(id,11);assert(getBuyableAmount(id,11).eq(1),'machine '+id)
  }
  for(let i=0;i<8;i++){
   const trial=[11,12,21,0,22][i]
@@ -122,14 +122,14 @@ function beyond(ignite=true){
    startChallenge('d',trial);tick(.1)
    assert(hasChallenge('d',trial),'finish '+trial);buy('d',trial)
   }
-  for(let j=0;j<40&&!tmp.t.canReset;j++)tick(300)
+  for(let j=0;j<40&&!tmp.t.canReset;j++)tick(Math.min(72000,Math.max(300,tmp.t.nextAt.sub(player.c.points).div(seaRate('c').max(.01)).ceil().toNumber()+1)))
   assert(tmp.t.canReset,'lens '+(i+1))
   doReset('t');tick(.1)
   assert(atSea()===i+1&&hasMilestone('t',i),'milestone '+i)
  }
  for(let i=0;i<8;i++){valves();cast();voyage()}
  for(const id of [11,12,21,22,31,32]){
-  for(let n=0;n<30&&player[tmp.t.upgrades[id].currencyLayer].points.lt(tmp.t.upgrades[id].cost);n++)tick(600)
+  for(let n=0;n<30&&player[tmp.t.upgrades[id].currencyLayer].points.lt(tmp.t.upgrades[id].cost);n++)tick(6000)
   buy("t",id)
  }
  assert(!tmp.t.canReset&&crossings()===4,'limit')

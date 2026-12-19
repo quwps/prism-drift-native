@@ -10,8 +10,8 @@ function tideRoute(marine){
  return player.e.marine===marine?tidePower():new Decimal(1)
 }
 function pressureRate(){
- return engineLevel(11).mul(Decimal.pow(1.65,engineLevel(12)))
- .mul(player.e.plates.add(1).sqrt()).mul(hasUpgrade('e',11)?3:1)
+ return engineLevel(11).mul(Decimal.pow(1.2,engineLevel(12)))
+ .mul(player.e.plates.add(1).sqrt()).mul(hasUpgrade('e',11)?1.2:1)
  .mul(hasUpgrade('e',12)?player.g.points.add(1).log10().min(5).add(1):1)
 }
 function plateYield(){
@@ -23,7 +23,7 @@ function enginePart(id,title,currency,base,ratio){
  const cost=()=>Decimal.pow(ratio,engineLevel(id)).mul(base).ceil()
  return {title,purchaseLimit:new Decimal(30),cost:()=>cost(),
   unlocked:()=>id===11||engineLevel(11).gt(0),
-  display:()=>formatWhole(engineLevel(id))+' / 30<br>'+(id===11?'+1 base pressure/s':'×1.65 production')+'<br>'+(engineLevel(id).gte(30)?'Complete':formatWhole(cost())+' '+unit),
+  display:()=>formatWhole(engineLevel(id))+' / 30<br>'+(id===11?'+1 base pressure/s':'×1.2 production')+'<br>'+(engineLevel(id).gte(30)?'Complete':formatWhole(cost())+' '+unit),
   canAfford:()=>wallet().points.gte(cost())&&engineLevel(id).lt(30),
   buy(){
    do{
@@ -55,7 +55,7 @@ addLayer('e',{
  },
  buyables:{11:enginePart(11,'Impeller','b',60,2),12:enginePart(12,'Turbine','e',120,2.6)},
  upgrades:{
-  11:{title:'Closed loop',cost:new Decimal(600),description:'Triple pressure production.'},
+  11:{title:'Closed loop',cost:new Decimal(600),description:'+20% pressure production.'},
   12:{title:'Bellows',cost:new Decimal(2400),unlocked:()=>hasUpgrade('e',11),
    description:'Chords amplify pressure up to ×6.',effectDisplay:()=>'×'+format(player.g.points.add(1).log10().min(5).add(1))},
   21:{title:'Mail chute',cost:new Decimal(25000),unlocked:()=>hasUpgrade('e',12)&&player.t.lit,
