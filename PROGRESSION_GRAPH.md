@@ -3,3 +3,6 @@ Wash pan → Orrery → ascend a ring → recast → appoint → Horizon → two
 
 ## Outer stations
 Each claim costs ceil(100000 × 1.46^previous claims) light. Trials needs Still water, Deaf current and one plate. Attacks matches three shields. Minerals needs 60 finds and six ore from brine. Refinement spends the ore and 90 glass. Elements tunes the alloy. Tarot needs ignition and a Sun or Moon choice. Tarot trials uses Wake and a Blind arc replay. Blight consumes 3,000 brine by Night Orchard. Singularity compresses light three times and requires Choir. Particles splits all three mass by Starless Sound. Epsilon pairs all twelve particles and requires Haven. Last light checks 96 Homewater finds and Hungry crab. Each stage strengthens dust and light through orbitPower. The final relic releases the sailing lock.
+
+## v8 chart
+The ordered chart in js/works.js supersedes the earlier opening. Three temper ranks unlock Wash pan, then Chisel, Sluice and Mill. Rebuild for M. Repeat and rebuild for the second hull. After the third Mill, chart F → Instruments → Archive → Orrery → Observatory → Cable House → Brine → Tide Engine → Foundry → Reef → Charts → Crossings → Beacon. A charted site stays open through resets. Legacy saves retain their previously available sites. The remaining voyages still require sailing.

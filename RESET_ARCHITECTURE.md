@@ -12,3 +12,6 @@ Every gain rounds down. Every reset checks current balances, including automated
 * The twelve outer claims each remove light and charge. Each requires the previous claim and its own task. Only the final Haven sailing requires all twelve.
  
 Earlier resets and engine stamping are documented in GAMEPLAY_ARCHITECTURE.md. Version 6 merges missing fields through native fixSave and keeps the journal unlocked for earlier saves. Already finished seas remain finished.
+
+## v8 dry dock
+Rebuild is available twice after installing Mill. Manual confirmation clears all current production including unspent dust, grit, tools, temper, factors and bits. It retains crystal progress, historical totals, milestones and earlier hulls. Each hull adds 18% base dust. After two hulls and another Mill, F becomes available. Existing pre-v8 production saves are credited both hulls to prevent any forced wipe.

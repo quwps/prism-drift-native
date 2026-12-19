@@ -132,6 +132,17 @@ function cableSeed(n,id){
  for(let k=0;k<2+n%4;k++)if(touches(squares[(n+4*k)%9],id))state=!state
  return state
 }
+function restoreCable(){
+ const z=player.z
+ z.moves=0
+ for(const j of squares)setGridData('z',j,cableSeed(z.boards,j))
+}
+const cableBonus=()=>hasChallenge('z',11)?.03:.02
+function cableLimit(){return 2+player.z.boards%4}
+function cableReady(){
+ const z=player.z
+ return !inChallenge('z',11)||(z.boards===z.start&&z.moves<cableLimit())
+}
 function switchCable(id){
  const z=player.z
  for(const j of squares)if(touches(j,id))setGridData('z',j,!getGridData('z',j))
@@ -145,16 +156,21 @@ function switchCable(id){
 addLayer('z',{
  name:'Cable House',symbol:'Z',row:2,position:2,branches:['o'],type:'none',color:'#9cdcff',resource:'coils',
  layerShown:()=>hasPort('z'),doReset(){},
- startData:()=>({unlocked:true,points:new Decimal(0),boards:0,moves:0}),
- grid:{rows:3,cols:3,getStartData:id=>cableSeed(0,id),getCanClick:()=>true,
+ startData:()=>({unlocked:true,points:new Decimal(0),boards:0,moves:0,start:0}),
+ grid:{rows:3,cols:3,getStartData:id=>cableSeed(0,id),getCanClick:cableReady,
   getDisplay:data=>data?'◆':'○',getStyle:data=>({background:data?'#89ebd2':'#21374c',color:data?'#092338':'#e4f6ff',width:'64px',height:'64px',fontSize:'24px'}),
   onClick(data,id){switchCable(id)}},
- clickables:{11:{title:'Restore board',canClick:()=>true,onClick(){
-  for(const j of squares)setGridData('z',j,cableSeed(player.z.boards,j))
-  player.z.moves=0
- }}},
+ clickables:{11:{title:'Restore board',canClick:()=>true,onClick:restoreCable}},
+ challenges:{11:{
+  name:'Last fuse',unlocked:()=>player.z.boards>0,
+  challengeDescription:'Start fresh. Switch to Circuit. Light the board before the fuse runs out. Restore for another attempt.',
+  goalDescription:()=>inChallenge('z',11)&&player.z.boards>player.z.start?'Circuit closed':'Solve in '+cableLimit()+' moves',
+  rewardDescription:'Each installed Parallel line now adds 3% sea flow instead of 2%.',
+  onEnter(){player.z.start=player.z.boards;restoreCable()},
+  canComplete:()=>player.z.boards>player.z.start
+ }},
  achievements:{11:{name:'Landline',done:()=>player.z.boards>0,tooltip:'Light all nine junctions. Connect Brine at 24 finds.'}},
- tabFormat:{Circuit:{content:['main-display',['display-text',()=>'Light all nine junctions. A press flips its row and column once. Earn one coil per board.<br>Boards '+player.z.boards+' · Moves '+player.z.moves+(player.z.moves>6?'<br>Restore and try '+(squares[player.z.boards%9])+' first.':'')],'grid',['clickable',11]]}}
+ tabFormat:{Circuit:{content:['main-display',['display-text',()=>'Light all nine junctions. A press flips its row and column once. Earn one coil per board.<br>Boards '+player.z.boards+' · Moves '+player.z.moves+(inChallenge('z',11)?(player.z.boards>player.z.start?'<br>Return to Fuse to claim.':'<br>'+ (cableLimit()-player.z.moves)+' moves left · Restore to retry'):player.z.moves>6?'<br>Restore and try row '+Math.floor(player.z.boards%9/3+1)+', column '+(player.z.boards%3+1)+'.':'')],'grid',['clickable',11]]}}
 })
 
 const keeperNotes={
@@ -197,8 +213,9 @@ function installWorks(){
  m.tabFormat.Weave.content=[['microtabs','shuttle']]
  m.bars={warp:{direction:RIGHT,width:258,height:18,progress:()=>rankOf('m',11)/3000,display:()=>rankOf('m',11)+' / 3,000 dust factors',fillStyle:{background:'#30615e'}}}
  m.tabFormat.Weave.content.unshift(['bar','warp'])
+ layers.z.tabFormat.Fuse={unlocked:()=>player.z.boards>0,content:['challenges']}
  layers.z.tabFormat.Coils={unlocked:()=>player.z.boards>0,content:['main-display',
-  repeat('z',11,'Parallel lines','z','coils',1,2,16,n=>'Sea works ×'+(1+n*.02).toFixed(2),()=>true)]}
+  repeat('z',11,'Parallel lines','z','coils',1,2,16,n=>'Sea works ×'+(1+n*cableBonus()).toFixed(2),()=>true)]}
  for(const id of ['b','r','h','c']){
   const l=layers[id],unit=l.resource
   const machine=l.buyables[11]

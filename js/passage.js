@@ -184,6 +184,7 @@ function linkGrid(rows,base,img){
  while(buttons.length)grid.push(['row',buttons.splice(0,2)])
  return grid
 }
+fieldLinks[42]={title:'Cable House',display:()=>player.z.boards+' boards · '+(hasChallenge('z',11)?'Fuse cleared':'Circuit'),unlocked:()=>hasPort('z'),canClick:()=>true,onClick(){visit('z','Circuit')}}
 fieldLinks[41]={title:'Orrery · Trials',display:()=>stageAt(2)?'Cipher and arc trials':'Reach Horizon',canClick:()=>stageAt(2),onClick(){visit('x','Trials')}}
 addLayer('journal',{
  name:'Field journal',row:'records',type:'none',layerShown:false,color:'#a4e8d8',
@@ -192,8 +193,8 @@ addLayer('journal',{
  tabFormat:{
   Achievements:{unlocked:()=>dockOpen(0),content:[fieldLine(()=>nextLicense()),['row',[['clickable',31],['clickable',32],['clickable',33]]],fieldLine(awardList)]},
   'Secret achievements':{unlocked:()=>dockOpen(1),content:[fieldLine(secretList)]},
-  Challenges:{unlocked:()=>dockOpen(2),content:[['clickable',41],fieldLine(()=>'<h2>'+[...trialLinks].reduce((n,[l])=>n+Object.values(player[l].challenges).filter(x=>x>0).length,0)+' / 12 trials complete</h2>'),...linkGrid(trialLinks,11,'trials')]},
-  Puzzles:{unlocked:()=>dockOpen(3),content:[['clickable',41],fieldLine(()=>'Choose an activity. Locked cards show the next requirement.'),...linkGrid(activities,21,'games')]}
+  Challenges:{unlocked:()=>dockOpen(2),content:[['row',[['clickable',41],['clickable',42]]],fieldLine(()=>'<h2>'+[...trialLinks].reduce((n,[l])=>n+Object.values(player[l].challenges).filter(x=>x>0).length,0)+' / 12 trials complete</h2>'),...linkGrid(trialLinks,11,'trials')]},
+  Puzzles:{unlocked:()=>dockOpen(3),content:[['row',[['clickable',41],['clickable',42]]],fieldLine(()=>'Choose an activity. Locked cards show the next requirement.'),...linkGrid(activities,21,'games')]}
  }
 })
 

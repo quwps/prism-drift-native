@@ -214,6 +214,9 @@ for(let i=0;i<3;i++){
  orbitButtons[251+i].style=()=>X().beat===i?{background:'#84efd3',color:'#071625'}:{background:'#20364d',color:'#d8ebfc'}
  action(11+i,orbitNames[i],()=>'<span class="orbitDial" style="--fill:'+Math.round(360*X().level[i]/orbitCap(i))+'deg;--rim:'+['#158873','#985519','#6147a8'][i]+'"><b>'+X().level[i]+'/'+orbitCap(i)+'</b></span>Rank '+X().asc[i]+'<br>'+(X().level[i]===orbitCap(i)?'Ready to ascend':formatWhole(orbitCost(i))+' light'),()=>wind(i),
  ()=>X().points.gte(orbitCost(i))&&X().level[i]<orbitCap(i)&&!(X().test===1&&i===2))
+ action(261+i,'Buy max',()=>orbitNames[i],()=>{
+  while(orbitOpen()&&X().level[i]<orbitCap(i)&&X().points.gte(orbitCost(i))&&!(X().test===1&&i===2))wind(i)
+ },()=>X().level[i]<orbitCap(i)&&X().points.gte(orbitCost(i))&&!(X().test===1&&i===2),()=>stageAt(1))
  action(21+i,'Ascend',()=>orbitNames[i]+' · cap +2<br>Reset level, ×1.35 base',()=>rewind(0,i),()=>readyOrbit(0,i))
  action(71+i,['+3','×2','−1'][i],()=>orbitNames[i],()=>tune(i))
  const n=i+1
@@ -226,8 +229,11 @@ function resetKey(id,k,i=0){
 }
 resetKey(31,1);resetKey(32,3);resetKey(33,4)
 for(let i=0;i<4;i++)resetKey([41,42,51,52][i],2,i)
-action(61,'Dynamo',()=>X().generators+' · +charge<br>2 IP',()=>{X().ip=X().ip.sub(2);X().generators++},()=>X().ip.gte(2)&&X().generators<30)
-action(62,'Chart star',()=>X().stars+' · +20% light<br>2 IP',()=>{X().ip=X().ip.sub(2);X().stars++},()=>X().ip.gte(2)&&X().stars<30)
+for(const [id,field,title,bonus] of [[61,'generators','Dynamo','+charge'],[62,'stars','Chart star','+20% light']]){
+ const price=()=>Decimal.pow(1.6,X()[field]).mul(2).ceil()
+ action(id,title,()=>X()[field]+' / 30 · '+bonus+'<br>'+(X()[field]===30?'Complete':formatWhole(price())+' IP'),
+  ()=>{X().ip=X().ip.sub(price());X()[field]++},()=>X().ip.gte(price())&&X()[field]<30)
+}
 for(let i=0;i<2;i++)action(63+i,['Lens','Bridge'][i],()=>X().gear&(1<<i)?'Fitted':['1 IP · ×1.2 light','2 IP · ×1.2 charge'][i],
  ()=>{X().ip=X().ip.sub(i+1);X().gear|=1<<i},()=>!(X().gear&(1<<i))&&X().ip.gte(i+1)&&(!i||(X().gear&1)&&hasAchievement('x',11)))
 action(93,'Horizon pilot',()=>X().pilotGear?'Installed':'3 IP · unlock auto Horizon',()=>{X().ip=X().ip.sub(3);X().pilotGear=true},()=>!X().pilotGear&&X().ip.gte(3),()=>stageAt(4))
@@ -290,7 +296,7 @@ addLayer('x',{
   13:{name:'The echo',done:()=>X().secret,tooltip:'Find the echo for Confluence.'}
  },
  tabFormat:{
-  Rings:{content:[xline(orbitHeader),xline(routeHint),xkeys(25),xline(()=>'Follow ◆ for light · Five hits add 0.2% crystal growth'),xkeys(1,2),xline(()=>formatWhole(X().prisms)+' prisms · '+sumOrbit(X().post)+' appointments'),xkeys(3),xline(()=>stageAt(1)?'Recast resets light and rings for prism power. Horizon also clears prisms and appointments. Preview before confirming.':'')]},
+  Rings:{content:[xline(orbitHeader),xline(routeHint),xkeys(25),xline(()=>'Follow ◆ for light · Five hits add 0.2% crystal growth'),xkeys(1,26,2),xline(()=>formatWhole(X().prisms)+' prisms · '+sumOrbit(X().post)+' appointments'),xkeys(3),xline(()=>stageAt(1)?'Recast resets light and rings for prism power. Horizon also clears prisms and appointments. Preview before confirming.':'')]},
   Posts:{unlocked:()=>stageAt(1),content:[xline(orbitHeader),xline(()=>formatWhole(X().prisms)+' prisms · +20% output, +15% speed, stronger ascensions or +12% post power per rank. Appoint resets the run and prisms.'),xkeys(4,5)]},
   Horizon:{unlocked:()=>stageAt(2),content:[xline(orbitHeader),xline(routeHint),xline(()=>formatWhole(X().ip)+' IP · '+formatWhole(X().ep)+' EP · '+X().deep+' deep resets · '+format(X().charge)+' charge'),['row',[['clickable',61],['clickable',62]]],['row',[['clickable',63],['clickable',64]]],['row',[['clickable',91],['clickable',92],['clickable',93]]],['row',[['clickable',94],['clickable',95]]],xline(()=>'Deep resets preserve ascensions on recast after one, prisms on appointment after two. Second deep reset keeps arc clears. Third keeps hardware.')]},
   Trials:{unlocked:()=>stageAt(2),content:[xline(orbitHeader),xline(()=>'Beacon cipher · Reach 8 in three moves, wrapping at 11. '+X().code+' · '+X().steps+'/3 '+(X().solved?'✓ Solved':'')+'<br>Echo hint · Sweep the spectrum in order.'),xkeys(7),['clickable',153],xline(()=>'Trial entry and exit clear light, rings, prisms and posts. Build on Rings. Silent gears needs the cipher. Crushed sky needs two deep resets.'),xkeys(8)]},

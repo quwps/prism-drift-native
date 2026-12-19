@@ -7,3 +7,6 @@ Chrome run 50505840657 passed opening, v1–3 recovery, offline production, engi
 
 ## v6
 js/orrery.js owns the new route. js/mod.js registers X and migrates the dock. js/tree.js, index.html and js/passage.js share native journal controls and final sailing conditions. js/layers.js connects strikes. css/undertide.css owns presentation. tests/route.js exercises ascensions, pilots, deep preservation, trials, cipher, echo and all outer claims. tests/browser.cjs covers phone and desktop. Run 50508747401 reached Last light at 518.91 simulated hours, passed offline and save recovery, sampled audio and decoded all 672 images. Later polish adds ring dials and optional EP upgrades. Automated coverage does not enumerate all pilot combinations or every purchase order.
+
+## v8
+The new js/works.js registers the Factor Loom and Cable House and connects the chart and keeper logs before TMT load. tests/route.js exercises cancellation, both rebuilds, geometric pricing, chart prerequisites, circuit solving, coil spending and the final sailing. Chrome run 50519042930 passed the older save tests, controls, audio and mobile layouts. Follow-up tests add the v7 migration, factor reload and Last fuse.
