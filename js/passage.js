@@ -139,7 +139,7 @@ function lastPage(){
 function awardList(){
  const {album:n,page}=player.journal
  const count=n<player.survey.sea?96:player.survey.count
- let html=(found()>=24?'<p>Tide Engine · '+player.e.achievements.length+' / 3 records in E → Crew</p>':'')+'<h2>'+tides[n][0]+' · '+count+' / 96</h2><p>Collection '+(n+1)+' · Page '+(page+1)+' of 12</p>'
+ let html=(orbitOpen()?'<p>Orrery · '+(stageAt(1)?'✓ First orbit':'Ascend a ring')+' · Unlock Bridge</p>':'')+(found()>=24?'<p>Tide Engine · '+player.e.achievements.length+' / 3 records in E → Crew</p>':'')+'<h2>'+tides[n][0]+' · '+count+' / 96</h2><p>Collection '+(n+1)+' · Page '+(page+1)+' of 12</p>'
  if(n>0)milestonesOfSea.forEach((goal,k)=>{
   const key=awardsAt(n,k)
   html+=card(crystal(piece(n,goal-1)),journalAwards[key].name,(hasAchievement('journal',key)?'Earned':'Find '+goal+' / 96')+' · '+plans[n][k])
@@ -152,7 +152,7 @@ function awardList(){
 }
 function secretList(){
  const total=hiddenFinds.filter(([l,k])=>hasAchievement(l,k)).length
- return '<h2>'+total+' / '+hiddenFinds.length+' secrets</h2>'+hiddenFinds.map(([l,k,name,text],i)=>hasAchievement(l,k)?
+ return '<p>'+(X().secret?'Echo · +20% light':'Echo · Sweep the cipher from dawn to dusk.')+'</p><h2>'+total+' / '+hiddenFinds.length+' secrets</h2>'+hiddenFinds.map(([l,k,name,text],i)=>hasAchievement(l,k)?
  card(crystal(30+i*7),name,text):card('resources/field/secrets.svg','Unknown '+(i+1),'Hidden until discovered')).join('')
 }
 const activities=[
@@ -184,15 +184,16 @@ function linkGrid(rows,base,img){
  while(buttons.length)grid.push(['row',buttons.splice(0,2)])
  return grid
 }
+fieldLinks[41]={title:'Orrery · Trials',display:()=>stageAt(2)?'Cipher and arc trials':'Reach Horizon',canClick:()=>stageAt(2),onClick(){visit('x','Trials')}}
 addLayer('journal',{
  name:'Field journal',row:'records',type:'none',layerShown:false,color:'#a4e8d8',
  startData:()=>({unlocked:true,points:new Decimal(0),album:0,page:0}),achievementPopups:false,
  achievements:journalAwards,clickables:fieldLinks,
  tabFormat:{
-  Achievements:{content:[fieldLine(()=>nextLicense()),['row',[['clickable',31],['clickable',32],['clickable',33]]],fieldLine(awardList)]},
-  'Secret achievements':{content:[fieldLine(secretList)]},
-  Challenges:{content:[fieldLine(()=>'<h2>'+[...trialLinks].reduce((n,[l])=>n+Object.values(player[l].challenges).filter(x=>x>0).length,0)+' / 12 trials complete</h2>'),...linkGrid(trialLinks,11,'trials')]},
-  Puzzles:{content:[fieldLine(()=>'Choose an activity. Locked cards show the next requirement.'),...linkGrid(activities,21,'games')]}
+  Achievements:{unlocked:()=>dockOpen(0),content:[fieldLine(()=>nextLicense()),['row',[['clickable',31],['clickable',32],['clickable',33]]],fieldLine(awardList)]},
+  'Secret achievements':{unlocked:()=>dockOpen(1),content:[fieldLine(secretList)]},
+  Challenges:{unlocked:()=>dockOpen(2),content:[['clickable',41],fieldLine(()=>'<h2>'+[...trialLinks].reduce((n,[l])=>n+Object.values(player[l].challenges).filter(x=>x>0).length,0)+' / 12 trials complete</h2>'),...linkGrid(trialLinks,11,'trials')]},
+  Puzzles:{unlocked:()=>dockOpen(3),content:[['clickable',41],fieldLine(()=>'Choose an activity. Locked cards show the next requirement.'),...linkGrid(activities,21,'games')]}
  }
 })
 
@@ -229,7 +230,7 @@ function income(id){
  const p=player[id]
  const stockBonus=1+Math.min(1,player[{wake:'b',choir:'h',haven:'c'}[id]].points.add(1).log10().toNumber()/10)
  const upgrades=p.upgrades.length
- return (hasUpgrade("e",21)?1+player.e.plates.min(30).toNumber()/100:1)*(1+upgrades*.3)*(1+Math.min(p.wins,12)*.05)*stockBonus*(hasChallenge(id,11)?1.25:1)
+ return (X().card===2?2:1)*(hasUpgrade("e",21)?1+player.e.plates.min(30).toNumber()/100:1)*(1+upgrades*.3)*(1+Math.min(p.wins,12)*.05)*stockBonus*(hasChallenge(id,11)?1.25:1)
 }
 function resetBoard(id,message=''){
  const p=player[id]
@@ -292,7 +293,7 @@ function boardCaption(id){
  return '<div class="boardnote">'+text+'<p>'+p.message+'</p>Wins · '+p.wins+'</div>'
 }
 function shipReady(id){
- if(!activePassage(id))return false
+ if(!activePassage(id)||player.survey.sea===6&&!stageAt(20))return false
  const k=(player.survey.sea-1)%2
  return player.survey.count===96&&hasUpgrade(id,13+10*k)&&hasChallenge(id,11+k)
 }
@@ -303,6 +304,7 @@ function nextOrder(id){
   return plans[n][j]+' · '+(hasAchievement('journal',awardsAt(n,j))?'available below':ranks[j]+' at '+milestonesOfSea[j]+' crystals')
  }
  if(!hasChallenge(id,11+k))return 'Complete the trial on the Trials tab.'
+ if(player.survey.sea===6&&!stageAt(20))return 'Finish Last light in X · Orrery before sailing.'
  return player.survey.count===96?'The harbor is ready. Sail to finish this voyage.':'Complete all 96 crystals to sail.'
 }
 for(const [idx,id] of passageIds.entries()){

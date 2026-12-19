@@ -45,11 +45,15 @@ function strikeKey(i){
    const q=player.q
    if(q.vein!==i){q.combo=0;q.feedback='Miss · follow the gold diamond';return}
    q.combo++;q.strikes++
+   if(orbitOpen()){
+    const x=X()
+    x.points=x.points.add(orbitRate().mul((1+Math.min(9,q.combo)/3)*(x.action?2:1))).min(capLight())
+   }
    q.vein=(i+1+Math.floor(Math.random()*2))%3
    const strength=Math.min(5,q.combo)
    const dust=D(2+strength)
    player.points=player.points.add(dust);q.points=q.points.add(dust);q.total=q.total.add(dust)
-   const amount=activeWork((.2+.06*strength)*(hasUpgrade('q',21)?2:1))
+   const amount=activeWork((X().action>=2?1.25:1)*(.2+.06*strength)*(hasUpgrade('q',21)?2:1))
    q.feedback='+'+dust+' dust and grit · +'+amount+' growth'
    chime(4+strength)
   }}
@@ -103,6 +107,7 @@ addLayer('q',{
    ['clickables',[1]],
    line(()=>formatWhole(player.q.points)+' grit · '+formatWhole(player.points)+' dust · '+formatWhole(player.f.points)+' facets'),
    ['clickables',[2]],line(()=>quarryHint()),
+   line(()=>orbitOpen()?'<div class="orbitLink">X · Orrery · '+format(X().points)+' light · '+routeNames[X().stage]+'</div>':'Wash pan opens the Orrery and your journal.'),
    'upgrades','buyables',line(()=>'+4.17% base production per mineral. Earn 12 stars and collect all 96 to open Charts.')
   ]},
   Seams:{content:['milestones']}

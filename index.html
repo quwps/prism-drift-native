@@ -136,7 +136,10 @@
 			<bg :layer="player.tab" ></bg>
 
 		</div>
-		<div class = "bg2" v-bind:style = "tmp.backgroundStyle"></div>
+		<nav id="dock" aria-label="Field journal" v-if="player.x.dock && !(tmp.gameEnded && !player.keepGoing)">
+            <clickable v-for="n in player.x.dock" :key="n" layer="tree-tab" :data="10+n"></clickable>
+        </nav>
+        <div class = "bg2" v-bind:style = "tmp.backgroundStyle"></div>
 
 	</div>
 </body>

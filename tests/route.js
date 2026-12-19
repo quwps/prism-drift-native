@@ -180,8 +180,66 @@ function seven(final=true){
    check(p.wins-p.start===win+1,'puzzle')
   }
   tick(.1);startChallenge(id,challenge);tick(.1)
-  check(hasChallenge(id,challenge)&&tmp[id].canReset,'trial completion')
-  if(n<6||final){doReset(id);tick(.01);check(p.points.eq(k+1),'prestige')}
+  check(hasChallenge(id,challenge)&&(n===6||tmp[id].canReset),'trial completion')
+  if(n===6&&final)orbitRoute();if(n<6||final){doReset(id);tick(.01);check(p.points.eq(k+1),'prestige')}
  }
  return {elapsed:player.timePlayed/3600,sea:s.sea}
+}
+
+// Complete the new route on a Homewater save using only purchases and gameLoop.
+function orbitRoute(){
+ const x=X(),old=window.confirm
+ window.confirm=()=>true
+ const check=(b,label)=>{if(!b)throw Error(label+' stage '+x.stage+' light '+x.points)}
+ const tick=t=>{updateTemp();gameLoop(t);updateTemp()}
+ const tap=id=>{updateTemp();check(tmp.x.clickables[id].canClick&&tmp.x.clickables[id].unlocked,'blocked '+id);clickClickable('x',id);updateTemp()}
+ function reach(n){
+  for(let i=0;i<50&&x.points.lt(n);i++)tick(Math.min(72000,Math.ceil(light(n).sub(x.points).div(orbitRate()).toNumber())+1))
+  check(x.points.gte(n),'target '+n)
+ }
+ function ascend(){
+  while(x.level[0]<orbitCap(0)){reach(orbitCost(0));tap(11)}
+  tap(21)
+ }
+ function trial(i){tap(80+i);reach(testGoal[i]);tap(80+i);check(x.master&(1<<(i-1)),'trial '+i)}
+ try{
+  check(!shipReady('haven'),'Last light gate')
+  ascend();check(x.asc[0]===1&&x.level[0]===0,'ascension')
+  tap(123);tap(131)
+  while(x.level[0]<orbitCap(0)){reach(orbitCost(0));tap(11)}
+  tick(1);check(x.asc[0]===2,'pilot')
+  tap(123)
+  for(let j=0;j<2;j++){
+   if(j)ascend()
+   reach(10800);tap(31);check(x.points.eq(0)&&!!x.asc[0]===!!j,'preservation')
+   tap(41);ascend();reach(10800);tap(31);tap(42);reach(25000);tap(32)
+   if(!j){
+    for(const k of [71,72,73,73,72,73])tap(k)
+    check(x.secret,'echo')
+    if(!x.solved){tap(71);tap(73);tap(72)}
+    check(x.solved,'cipher')
+   }
+   trial(1);trial(2)
+   for(const k of [61,62,63,64])tap(k)
+   reach(1e5);tap(91);reach(300000);tap(33)
+   check(x.ip.eq(0)&&!x.stars&&!x.gear&&!x.generators,'deep reset')
+  }
+  check(x.cleared===3,'mastery')
+  trial(3);tap(92);reach(1e5);tap(91)
+  tap(101);reach(300000);tap(102)
+  for(const k of [111,112,113])tap(k)
+  reach(500000);tap(103)
+  if(player.e.plates.lt(1)){
+   updateTemp();buyBuyable('e',11);tick(6000);stampPlates()
+  }
+  ascend();ascend();ascend()
+  const actions=[[],[172,171,173],[181,181,181],[182,182,182],[191,191,191,192],[201],[],[211,211,211],[221,221,221],[231,231,231],[241,241,241,241,241,241],[]]
+  for(let i=0;i<12;i++){
+   if(i===6){trial(1);ascend();ascend();ascend()}
+   for(const key of actions[i]){reach(100000);tap(key)}
+   reach(stationCost());tap(161)
+  }
+  check(shipReady('haven')&&x.stage===20,'fleet')
+  return player.timePlayed/3600
+ }finally{window.confirm=old}
 }

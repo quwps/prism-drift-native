@@ -1,11 +1,11 @@
 let modInfo = {
  name:"Prism Drift · Seven Soundings", id:"quwps-undertide-1", author:"quwps",
  pointsName:"dust", initialStartPoints:new Decimal(0), offlineLimit:72,
- modFiles:["layers.js","horizon.js","passage.js","engine.js","tree.js"],
+ modFiles:["layers.js","horizon.js","passage.js","engine.js","orrery.js","tree.js"],
  discordName:"",discordLink:""
 }
-let VERSION={num:5,name:"Tide Engine"}
-let changelog="Tide Engine · At 24 finds convert brine into pressure and permanent plates.  Dust production and active play grow crystals. Cut your first facet at 60 dust."
+let VERSION={num:6,name:"Orrery"}
+let changelog="Orrery · Wind the rings after Wash pan. Finish Last light before sailing Homewater. Tide Engine · At 24 finds convert brine into pressure and permanent plates.  Dust production and active play grow crystals. Cut your first facet at 60 dust."
 let winText="The last ship enters the harbor. You leave the buoy ringing for the next keeper."
 var doNotCallTheseFunctionsEveryTick=[],backgroundStyle={}
 var displayThings=[()=>surveyTitle(),()=>surveyClock()]
@@ -14,6 +14,7 @@ function getStartPoints(){return new Decimal(0)}
 function canGenPoints(){return true}
 function maxTickLength(){return 72*3600}
 function fixOldSave(version){
+ if(version<6)player.x.dock=4
  if(version>=4)return
  if(version===3){
   const s=player.survey
@@ -46,7 +47,7 @@ function getPointGen(){
  if(hasUpgrade('o',11))gain=gain.mul(8)
  if(hasChallenge('g',11))gain=gain.mul(2)
  if(player.g.surge>0)gain=gain.mul(3)
- return gain.mul(tideRoute(false)).mul(hasUpgrade("b",11)?2:1).mul(player.t.points.add(1)).mul(player.g.points.add(1).pow(.35))
+ return gain.mul(orbitPower()).mul(tideRoute(false)).mul(hasUpgrade("b",11)?2:1).mul(player.t.points.add(1)).mul(player.g.points.add(1).pow(.35))
 }
 
 // TMT 2.7 checks player.autosave at unload, but stores it in options.

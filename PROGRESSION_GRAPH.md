@@ -1,0 +1,2 @@
+# Observatory route
+Wash pan → Orrery → ascend a ring → recast → appoint → Horizon → two restricted runs → shatter light cap → Deep time → two deep resets and a restricted run → breach → Slow tide → branch tree → Confluence. Outer stations depend on previous relics, collection and passage progress. Finish before sailing Homewater. All earlier expeditions remain recoverable. See js/orrery.js for live requirements and reward formulas.

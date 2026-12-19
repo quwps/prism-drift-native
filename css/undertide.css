@@ -178,3 +178,46 @@ body{background:#080f19;color:var(--ink)}
  #app [id^="buyable-e-"] h2{font-size:15px}
  #app [id^="clickable-g-"]{min-height:94px}
 }
+
+/* Night watch · shared semantic colors */
+:root{--sea:#080f1b;--surface:#122236;--edge:#405972;--paper:#eff6ff;--muted:#bed2e8;--dark:#071625;--aqua:#80f0d7;--gold:#ffcf84}
+body,#app{background:var(--sea);color:var(--paper)}
+#app .tab{color:var(--paper);font-size:14px;line-height:1.5}
+#app :is(.sky,.survey,.boardnote,.ledger){box-sizing:border-box;background:var(--surface);border:1px solid var(--edge);box-shadow:0 5px 16px #0002;color:var(--paper);border-radius:10px}
+.sky{margin:12px auto;padding:16px;width:min(560px,88vw);line-height:1.55}
+.sky small,.orbitLink{color:var(--gold);font-weight:bold;letter-spacing:1px}
+.sky p{color:var(--muted);margin:8px auto}
+.sky h1{color:var(--aqua);font-size:26px}
+.sky progress{display:block;width:90%;accent-color:var(--aqua);margin:10px auto}
+#x:after{content:'Orrery'}
+#app button[id^="clickable-x-"]{width:152px;height:auto;min-height:85px;margin:5px;padding:10px 6px;font-size:13px;overflow-wrap:anywhere}
+#app button[id^="clickable-x-"] h2{font-size:15px}
+#app button[id^="clickable-x-"] br:first-of-type{display:none}
+#app button:is(.upg,.buyable,.reset,.opt,.longUpg,.smallUpg){border:1px solid #07162533;text-shadow:none;transition:filter .12s}
+#app button:is(.upg,.buyable,.reset,.opt,.longUpg,.smallUpg).can{color:var(--dark)}
+#app button:is(.upg,.buyable,.reset).locked,#app .milestone,#app .challenge.locked{background:#1a3048;color:var(--muted);border:1px solid #496682;opacity:1}
+#app .challenge:is(.done,.canComplete),#app .milestoneDone,#app .achievement.bought:not(.a){color:var(--dark);background:#95dfc6;text-shadow:none}
+#app .achievement.locked:not(.a){background:#20354a;color:var(--paper);opacity:1}
+#app button[id^="clickable-journal-"]{color:var(--paper)!important;opacity:1}
+#app .tooltip,#app button .tooltip{color:var(--paper)!important;background:#07111f!important;border:1px solid #6683a0;line-height:1.5}
+#app .popup{color:var(--dark);text-shadow:none}
+#app .tabButton[aria-pressed=true]{background:var(--aqua);color:var(--dark)}
+#dock{position:fixed;bottom:0;left:0;right:0;z-index:40;background:#0d1b2b;border-top:1px solid var(--edge);display:flex;justify-content:center;gap:5px;padding:6px 3px max(6px,env(safe-area-inset-bottom))}
+#app #dock button{background:#13283d!important;color:var(--paper)!important;width:min(23vw,198px);height:74px;min-height:0;margin:0;padding:0;border:1px solid #36536b;border-radius:8px}
+#dock h2{font-size:12px;line-height:1.1}
+#dock br{display:none}
+.dockItem{display:grid;place-items:center;gap:3px}
+#dock .emblem{width:25px;height:25px;margin:0}
+#dock small{color:var(--gold);font-size:11px}
+#app #dock button:has(.current),#app #dock button:hover{background:#1b4351!important;border-color:var(--aqua)}
+#app:has(#dock) :is(.col.right,#treeTab){padding-bottom:calc(110px + env(safe-area-inset-bottom));box-sizing:border-box}
+#app:has(#dock) .popup-container{bottom:100px}
+#app .upgRow{max-width:100%}
+@media(max-width:720px){
+ #dock h2{font-size:10px}
+ #dock small{font-size:10px}
+ #app button[id^="clickable-x-"]{width:27vw;margin:2px;font-size:11px;padding:6px 2px}
+ #app button[id^="clickable-x-"] h2{font-size:12px}
+ #app .upgAlign:has([id^="clickable-x-"]){margin:0 2px!important}
+ #app .tab{font-size:13px}
+}
