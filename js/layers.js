@@ -80,9 +80,10 @@ addLayer('q',{
   Dig:{content:[
    line(()=>'<div class="meters"><b>'+format(player.points)+' dust</b> · '+format(tmp.pointGen)+'/s<br>'+format(player.q.points)+' grit · '+format(tmp.pointGen.mul(gritFactor()))+'/s<br>Dust multiplier ×'+format(tmp.pointGen.mul(2),3)+'</div>'),
    ['bar','task'],['clickables',[1]],['clickable',41],['clickables',[2]],
-   ['row',[['upgrade',11],['upgrade',21]]],['row',[['upgrade',12],['upgrade',22]]],['upgrade',31],
+   ['column',()=>[11,21,12,22,31].filter(k=>tmp.q.upgrades[k].unlocked&&!hasUpgrade('q',k)).slice(0,1).map(k=>['upgrade',k])],
    ['buyable',11],['clickable',31],line(()=>surveyPanel())
   ]},
+  Tools:{unlocked:()=>hasUpgrade('q',11),content:[line(()=>'Installed tools · retained on cuts'), 'upgrades']},
   Seams:{unlocked:()=>found()>=8,content:['milestones']}
  }
 })

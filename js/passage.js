@@ -31,7 +31,7 @@ function crystalGoal(sea,i){
 }
 function workRate(dust){
  // Diminishing returns keep the late dust multipliers useful without skipping entire seas.
- return (1+2*dust.add(1).div(1.5).max(1).log10().toNumber())*(hasUpgrade('q',22)?1.15:1)*(hasUpgrade('f',21)?1.15:1)
+ return (.7+1.6*dust.add(1).div(1.5).max(1).log10().toNumber())*(hasUpgrade('q',22)?1.15:1)*(hasUpgrade('f',21)?1.15:1)
 }
 const facetIndex=(n,i)=>(i*[1,5,7,11,13,17,19][n]+n*13)%96
 const piece=(n,i)=>n*96+facetIndex(n,i)

@@ -27,8 +27,9 @@ function rebuild(){
  if(toolReady()||!hasUpgrade('q',22))return
  if(!confirm('Rebuild the quarry? Clear all dust, grit, temper ranks, bits, tools and loom factors. Keep crystals, records and hulls. Gain +18% base production and unlock '+(m.keels?'facet cutting':'the Factor Loom')+'.'))return
  player.points=new Decimal(0)
- layerDataReset('q',['total','milestones','strikes'])
+ layerDataReset('q',['total','milestones'])
  m.temper=0;m.keels++
+ player.subtabs.q.mainTabs='Dig'
  for(const k of [11,12])setBuyableAmount('m',k,new Decimal(0))
  needCanvasUpdate=true
  if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)makeParticles({image:crystal(0),time:.8,spread:28,speed:5,width:20,height:20,gravity:.3},7)

@@ -5,7 +5,7 @@ let modInfo = {
  discordName:"",discordLink:""
 }
 let VERSION={num:8,name:"The folded boat"}
-let changelog="The folded boat · Temper dust, rebuild twice and chart each destination. Long tides · Smaller production bonuses throughout. All existing progress is kept. Orrery · Wind the rings after Wash pan. Finish Last light before sailing Homewater. Tide Engine · At 24 finds convert brine into pressure and permanent plates.  Dust production and active play grow crystals. Cut your first facet at 60 dust."
+let changelog="The folded boat · Temper dust, rebuild twice and chart each destination. Long tides · Smaller production bonuses throughout. All existing progress is kept. Orrery · Chart the rings after Rain wheel and four crystals. Finish Last light before sailing Homewater. Tide Engine · At 24 finds convert brine into pressure and permanent plates.  Dust production and active play grow crystals. Cut your first facet at 60 dust."
 let winText="The last ship enters the harbor. You leave the buoy ringing for the next keeper."
 var doNotCallTheseFunctionsEveryTick=[],backgroundStyle={}
 var displayThings=[()=>surveyTitle(),()=>surveyClock()]
@@ -21,7 +21,7 @@ function fixOldSave(version){
    m.keels=2
    const n=found(),stars=player.o.total
    m.opened=ports.filter(([id])=>({
-    f:true,a:n>0,g:player.f.total.gte(3)||n>=8,x:hasUpgrade('q',11)||n>0||X().stage>0,
+    f:true,a:n>0,g:player.f.total.gte(3)||n>=8,x:player.q.upgrades.some(k=>Number(k)===11)||n>0||X().stage>0,
     o:n>=8,z:n>=16,b:n>=24,e:n>=24,h:n>=24&&stars.gt(0),r:n>=60,c:firstVoyage(),d:firstVoyage(),t:firstVoyage()
    })[id]).map(([id])=>id)
   }

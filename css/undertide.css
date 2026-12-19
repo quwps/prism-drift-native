@@ -288,3 +288,6 @@ body,#app{background:var(--sea);color:var(--paper)}
  #treeTab .treeThing{margin:0 3px}
  #treeTab .treeNode:not(.hidden){width:min(19vw,72px);height:min(19vw,72px)}
 }
+#app div[style*="border-style: solid"]:has(#buyable-m-11),#app div[style*="border-style: solid"]:has(#buyable-m-21){border:1px solid #38576a!important;padding:12px 6px;border-radius:10px;width:min(390px,88vw);box-sizing:border-box;background:#101f30}
+#app .story-text{overflow-wrap:anywhere}
+#app #clickable-q-12{color:#0b1928!important}
