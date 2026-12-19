@@ -5,7 +5,7 @@ function expedition(){
  const purchase=(l,id)=>{updateTemp();buyUpg(l,id);check(hasUpgrade(l,id),l+id)}
  const press=(l,id)=>{updateTemp();clickClickable(l,id);updateTemp()}
  const reset=l=>{updateTemp();check(tmp[l].canReset,'reset '+l);doReset(l);advance(.1)}
- advance(12)
+ advance(18)
  check(found()===0&&!tmp.q.upgrades[12].unlocked,'initial tools')
  purchase('q',11)
  updateTemp()

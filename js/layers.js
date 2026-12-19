@@ -83,8 +83,8 @@ addLayer('q',{
   buy(){player.q.points=player.q.points.sub(this.cost());addBuyables('q',11,D(1))}
  }},
  upgrades:{
-  11:{title:'Wash pan',description:'Triple dust. Unlock bits, Sluice and Chisel.',cost:D(8)},
-  12:{title:'Sluice',unlocked:()=>hasUpgrade('q',11),description:'Dust ×4. Combine with Chisel for a Mill.',cost:D(55)},
+  11:{title:'Wash pan',description:'Restore full speed and double dust. Unlock bits, Sluice and Chisel.',cost:D(8)},
+  12:{title:'Sluice',unlocked:()=>hasUpgrade('q',11),description:'Dust ×3. Combine with Chisel for a Mill.',cost:D(55)},
   21:{title:'Chisel',unlocked:()=>hasUpgrade('q',11),description:'Double strike growth. Unlock the Mill with Sluice.',cost:D(18)},
   22:{title:'Mill',unlocked:()=>hasUpgrade('q',12)&&hasUpgrade('q',21),description:'+50% idle crystal growth.',cost:D(150)},
   31:{title:'Polishing paste',unlocked:()=>earned(1)&&hasUpgrade('q',22),description:'Lap wheel adds 5% growth on a hit.',cost:D(450)}

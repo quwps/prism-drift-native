@@ -37,10 +37,11 @@ function firstVoyage(){return found()===96 && player.o.total.gte(12)}
 function isEndgame(){return player.survey.sea===7}
 function getPointGen(){
  let gain=player.o.total.add(1).pow(1.6).mul(1+found()/24)
+ if(!hasUpgrade('q',11)&&!found())gain=gain.mul(.5)
  if(!inChallenge('g',11)){
   gain=gain.mul(getBuyableAmount('q',11).add(1))
-  if(hasUpgrade('q',11))gain=gain.mul(3)
-  if(hasUpgrade('q',12))gain=gain.mul(4)
+  if(hasUpgrade('q',11))gain=gain.mul(2)
+  if(hasUpgrade('q',12))gain=gain.mul(3)
  }
  if(!inChallenge('g',12))gain=gain.mul(player.f.total.add(1).sqrt())
  if(hasUpgrade('f',11))gain=gain.mul(4)

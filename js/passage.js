@@ -27,7 +27,7 @@ const passageFor=n=>passageIds[Math.floor((n-1)/2)]
 function crystalGoal(sea,i){
  if(!sea&&i<8)return [1500,3500,6000,10000,14000,19000,22000,26000][i]
  const hardness=[1,.92,1.08,1.04,.96,1.14,.86,1][i%8]
- return Math.round(hardness*(sea?100000+sea*3800+i*150:30000+1150*i))
+ return Math.round(hardness*(sea?90000+sea*3420+i*135:30000+1150*i))
 }
 function workRate(dust){
  // Diminishing returns keep the late dust multipliers useful without skipping entire seas.
@@ -230,7 +230,7 @@ function income(id){
  const p=player[id]
  const stockBonus=1+Math.min(1,player[{wake:'b',choir:'h',haven:'c'}[id]].points.add(1).log10().toNumber()/10)
  const upgrades=p.upgrades.length
- return (X().card===2?2:1)*(hasUpgrade("e",21)?1+player.e.plates.min(30).toNumber()/100:1)*(1+upgrades*.3)*(1+Math.min(p.wins,12)*.05)*stockBonus*(hasChallenge(id,11)?1.25:1)
+ return (X().action>=8?1.1:1)*(X().card===2?2:1)*(hasUpgrade("e",21)?1+player.e.plates.min(30).toNumber()/100:1)*(1+upgrades*.3)*(1+Math.min(p.wins,12)*.05)*stockBonus*(hasChallenge(id,11)?1.25:1)
 }
 function resetBoard(id,message=''){
  const p=player[id]

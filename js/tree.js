@@ -36,7 +36,7 @@ function dockStats(i){
  const stats=[Math.min(672,player.survey.sea*96+(player.survey.sea<7?player.survey.count:0)),
  hiddenFinds.filter(([l,k])=>hasAchievement(l,k)).length+Number(x.secret),
  trialLinks.reduce((n,[l])=>n+Object.values(player[l].challenges).filter(Boolean).length,0)+[1,2,4].filter(m=>x.master&m).length,
- [player.wheel.streak,player.g.pours,player.b.wins,player.r.depth,player.h.wins,player.c.maps,player.wake.wins,player.choir.wins,player.haven.wins,x.solved].filter(Boolean).length]
+ [player.wheel.points.gt(0),player.g.pours,player.b.wins,player.r.dives,player.h.wins,player.c.maps,player.wake.wins,player.choir.wins,player.haven.wins,x.solved].filter(Boolean).length]
  return stats[i]+' / '+[672,10,15,10][i]
 }
 function dockMark(i){return dockStats(i)+'-'+(i>=2?activities.filter(([l])=>tmp[l]?.layerShown).length+'-'+player.x.stage:'')}
